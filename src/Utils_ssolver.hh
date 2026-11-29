@@ -559,9 +559,15 @@ namespace Utils
     {
       static_assert( !UseParallel || DenseThreshold > 0, "Parallel execution requires DenseThreshold > 0" );
 
-      if constexpr ( !UseParallel || m_strategy != Strategy::BlockDiagonal ) { return solve( b ); }
+      // NOTE: `m_strategy` is a RUNTIME value, it cannot appear in the
+      // condition of an `if constexpr` (with UseParallel == true the compiler
+      // has to evaluate it and the whole function fails to compile).
+      // The compile time test and the runtime test must stay separate.
+      if constexpr ( !UseParallel ) { return solve( b ); }
       else
       {
+        if ( m_strategy != Strategy::BlockDiagonal ) return solve( b );
+
         Utils::Check(
           b.size() == m_dim,
           "SymmetricSolver.solve_parallel(b): b has incorrect dimension #b = {} expected {}",

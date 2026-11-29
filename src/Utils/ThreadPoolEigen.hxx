@@ -56,7 +56,10 @@ namespace Utils
     unsigned            m_nthread;
 
   public:
-    explicit ThreadPoolEigen( unsigned nthread ) : m_pool( int( nthread ) ), m_pending( 0 ), m_nthread( nthread ) {}
+    explicit ThreadPoolEigen( unsigned nthread )
+      : m_pool( int( check_nthread( nthread ) ) ), m_pending( 0 ), m_nthread( check_nthread( nthread ) )
+    {
+    }
 
     virtual ~ThreadPoolEigen() override { wait(); }
 

@@ -59,6 +59,14 @@ namespace Utils
     typedef std::function<void( void )> FUN;
     // typedef std::unique_ptr<FUN>      PFUN;
 
+    //! Force the number of threads to be at least one.
+    /*!
+     * A pool built with `nthread == 0` has no worker at all: depending on the
+     * implementation `exec()` would index an empty vector or enqueue a task
+     * that nobody will ever consume, making `wait()` hang forever.
+     */
+    static constexpr unsigned check_nthread( unsigned nthread ) { return nthread > 0 ? nthread : 1; }
+
   public:
     // disable copy
     ThreadPoolBase( ThreadPoolBase const & )             = delete;

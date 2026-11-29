@@ -104,9 +104,10 @@ namespace Utils
     explicit ThreadPool2(
       unsigned nthread = std::max( unsigned( 1 ), unsigned( std::thread::hardware_concurrency() - 1 ) ) )
     {
+      unsigned const nt{ check_nthread( nthread ) };
       m_threads.clear();
-      m_threads.reserve( nthread );
-      for ( unsigned i = 0; i < nthread; ++i ) m_threads.emplace_back( [this] { this->Task(); } );
+      m_threads.reserve( nt );
+      for ( unsigned i = 0; i < nt; ++i ) m_threads.emplace_back( [this] { this->Task(); } );
     }
 
     //!
@@ -122,8 +123,10 @@ namespace Utils
     void exec( FUN && fun ) override
     {
       std::unique_lock<std::mutex> lock( m_queue_mutex );
-      ++m_jobs_left;
       m_queue.emplace_back( std::move( fun ) );
+      // Count only successfully queued work. The queue mutex prevents a worker
+      // from consuming the job before this increment completes.
+      ++m_jobs_left;
       m_job_available_var.notify_one();
     }
 

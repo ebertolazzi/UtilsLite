@@ -193,9 +193,10 @@ namespace Utils
     ThreadPool5( unsigned nthread = std::max( unsigned( 1 ), unsigned( std::thread::hardware_concurrency() - 1 ) ) )
       : ThreadPoolBase()
     {
+      unsigned const nt{ check_nthread( nthread ) };
       m_queue.clear();
-      m_workers.reserve( size_t( nthread ) );
-      for ( unsigned id = 0; id < nthread; ++id ) { m_workers.emplace_back( std::make_unique<Worker>( this, id ) ); }
+      m_workers.reserve( size_t( nt ) );
+      for ( unsigned id = 0; id < nt; ++id ) { m_workers.emplace_back( std::make_unique<Worker>( this, id ) ); }
       // Workers add themselves to the queue once they are ready.
       // No need to push them here: worker_loop() calls push_worker().
     }

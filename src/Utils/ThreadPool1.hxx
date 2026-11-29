@@ -132,7 +132,7 @@ namespace Utils
   public:
     explicit ThreadPool1(
       unsigned nthread = std::max( unsigned( 1 ), unsigned( std::thread::hardware_concurrency() - 1 ) ) )
-      : ThreadPoolBase(), m_workers( size_t( nthread ) )
+      : ThreadPoolBase(), m_workers( size_t( check_nthread( nthread ) ) )
     {
     }
 

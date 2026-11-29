@@ -147,24 +147,35 @@ namespace Utils
     {
       try
       {
-        size_t nb;
-        {
-          lock_guard lock( Utils::MallocMutex );
-          nb = m_num_total_reserved * sizeof( T );
-          ++CountFreed;
-          AllocatedBytes -= nb;
-        }
+        // guard against overflow of `n + n/8` and of the byte count
+        size_t const max_values{ std::numeric_limits<size_t>::max() / sizeof( T ) };
+        if ( n > max_values - ( max_values >> 3 ) ) throw std::bad_alloc();
 
+        size_t const new_reserved{ n + ( n >> 3 ) };  // 12% more values
+
+        // IMPORTANT: allocate FIRST.  If `new T[]` (or a constructor of `T`)
+        // throws, the object must be left in its previous consistent state:
+        // releasing the old buffer before a successful allocation leaves
+        // `m_p_memory` dangling and the destructor frees it a second time.
+        valueType * new_memory{ new T[new_reserved] };
+
+        size_t const old_nb{ m_num_total_reserved * sizeof( T ) };
+        size_t const nb{ new_reserved * sizeof( T ) };
+
+        bool const had_memory{ m_p_memory != nullptr };
         delete[] m_p_memory;
-        m_num_total_values   = n;
-        m_num_total_reserved = n + ( n >> 3 );  // 12% more values
-        m_p_memory           = new T[m_num_total_reserved];
+        m_p_memory           = new_memory;
+        m_num_total_reserved = new_reserved;
 
         {
           lock_guard lock( Utils::MallocMutex );
+          if ( had_memory )
+          {
+            ++CountFreed;
+            AllocatedBytes -= static_cast<int64_t>( old_nb );
+          }
           ++CountAlloc;
-          nb = m_num_total_reserved * sizeof( T );
-          AllocatedBytes += nb;
+          AllocatedBytes += static_cast<int64_t>( nb );
           if ( MaximumAllocatedBytes < AllocatedBytes ) MaximumAllocatedBytes = AllocatedBytes;
         }
 
@@ -190,7 +201,7 @@ namespace Utils
     {
       string const reason = std::format( "Malloc<{}>::operator () ({}) -- Memory EXAUSTED\n", m_name, sz );
       std::cerr << reason;
-      exit( 0 );
+      exit( EXIT_FAILURE );
     }
 
     //! Handle errors when attempting to pop more than allocated.
@@ -198,7 +209,7 @@ namespace Utils
     {
       string const reason = std::format( "Malloc<{}>::pop({}) -- Not enough element on Stack\n", m_name, sz );
       std::cerr << reason;
-      exit( 0 );
+      exit( EXIT_FAILURE );
     }
 
   public:
@@ -232,7 +243,7 @@ namespace Utils
           "Malloc[{}]::allocate( {} ), try to allocate already allocated memory!\n",
           m_name,
           n );
-        exit( 0 );
+        exit( EXIT_FAILURE );
       }
       if ( n > m_num_total_reserved ) allocate_internal( n );
       m_num_total_values = n;
@@ -300,9 +311,11 @@ namespace Utils
      */
     T * operator()( size_t sz )
     {
+      // check BEFORE incrementing: `m_num_allocated + sz` may wrap around
+      // and silently accept an out-of-buffer request
+      if ( sz > m_num_total_values - m_num_allocated ) memory_exausted( sz );
       size_t offs = m_num_allocated;
       m_num_allocated += sz;
-      if ( m_num_allocated > m_num_total_values ) memory_exausted( sz );
       return m_p_memory + offs;
     }
 
@@ -338,7 +351,7 @@ namespace Utils
       if ( m_num_allocated != 0 )
       {
         std::cerr << std::format( "Malloc[{}]::malloc( {} ), try to allocate already allocated memory!\n", m_name, n );
-        exit( 0 );
+        exit( EXIT_FAILURE );
       }
       if ( n > m_num_total_reserved ) allocate_internal( n );
       m_num_total_values = n;
@@ -456,7 +469,7 @@ namespace Utils
     {
       string const reason = std::format( "MallocFixed<{}>::operator () ({}) -- Memory EXAUSTED\n", m_name, sz );
       std::cerr << reason;
-      exit( 0 );
+      exit( EXIT_FAILURE );
     }
 
     //! Handle errors when attempting to pop more than allocated for fixed allocator.
@@ -464,7 +477,7 @@ namespace Utils
     {
       string const reason = std::format( "MallocFixed<{}>::pop({}) -- Not enough element on Stack\n", m_name, sz );
       std::cerr << reason;
-      exit( 0 );
+      exit( EXIT_FAILURE );
     }
 
   public:
@@ -499,9 +512,10 @@ namespace Utils
      */
     T * operator()( size_t sz )
     {
+      // check BEFORE incrementing: `m_num_allocated + sz` may wrap around
+      if ( sz > mem_size - m_num_allocated ) memory_exausted( sz );
       size_t offs = m_num_allocated;
       m_num_allocated += sz;
-      if ( m_num_allocated > mem_size ) memory_exausted( sz );
       return m_data + offs;
     }
 

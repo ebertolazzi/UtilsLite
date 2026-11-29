@@ -63,8 +63,10 @@ namespace Utils
 
     void unlock()
     {
-      DWORD res = ReleaseMutex( m_mutex );
-      Utils::Check( res == WAIT_OBJECT_0, "WinMutex::unlock, WAIT_TIMEOUT" );
+      // ReleaseMutex returns a BOOL (nonzero on success), NOT a wait status:
+      // comparing it with WAIT_OBJECT_0 (== 0) inverts success and failure
+      BOOL res = ReleaseMutex( m_mutex );
+      Utils::Check( res != FALSE, "WinMutex::unlock, ReleaseMutex failed: {}.\n", GetLastError() );
     }
   };
 
@@ -105,26 +107,28 @@ namespace Utils
 
     ~WinSemaphore() {}
 
+    // NOTE: the waiter counters are shared state and must be read inside the
+    // critical section.  Moreover a single condition variable is shared by the
+    // red and the green waiters, so notify_one may wake the wrong kind of
+    // waiter and lose the wakeup: always notify_all.
     void green() noexcept
     {
+      bool wake;
       m_critical.lock();
       m_is_red = false;
+      wake     = ( m_waiting_green + m_waiting_red ) > 0;
       m_critical.unlock();
-      if ( m_waiting_green > 1 )
-        notify_all();
-      else if ( m_waiting_green > 0 )
-        notify_one();
+      if ( wake ) notify_all();
     }
 
     void red() noexcept
     {
+      bool wake;
       m_critical.lock();
       m_is_red = true;
+      wake     = ( m_waiting_green + m_waiting_red ) > 0;
       m_critical.unlock();
-      if ( m_waiting_red > 1 )
-        notify_all();
-      else if ( m_waiting_red > 0 )
-        notify_one();
+      if ( wake ) notify_all();
     }
 
     void wait()
@@ -241,39 +245,54 @@ namespace Utils
     std::atomic<unsigned> m_generation;
     unsigned              m_count_reset_value;
 
+    //! Release the barrier.  Called by the LAST thread of the round only.
+    /*!
+     * `fetch_sub` returning 1 identifies a single thread, so no
+     * compare-and-exchange is needed (and a `compare_exchange_weak` tried
+     * once may fail spuriously, leaving the barrier stuck forever).
+     * The counter must be reset BEFORE publishing the new generation,
+     * otherwise a thread of the next round can decrement the stale zero
+     * and wrap it around.
+     */
+    void release()
+    {
+      unsigned const gen{ m_generation.load( std::memory_order_relaxed ) };
+      m_count.store( m_count_reset_value, std::memory_order_relaxed );
+      m_generation.store( gen + 1, std::memory_order_release );
+    }
+
   public:
     SpinLock_barrier( SpinLock_barrier const & )             = delete;
     SpinLock_barrier & operator=( SpinLock_barrier const & ) = delete;
 
     explicit SpinLock_barrier() : m_count( 0 ), m_generation( 0 ), m_count_reset_value( 0 ) {}
 
-    void setup( unsigned count ) { m_count_reset_value = m_count = count; }
+    void setup( unsigned count )
+    {
+      m_count_reset_value = count;
+      m_count.store( count, std::memory_order_relaxed );
+    }
 
     void count_down()
     {
-      unsigned gen = m_generation.load();
-      if ( --m_count == 0 )
-      {
-        if ( m_generation.compare_exchange_weak( gen, gen + 1 ) ) m_count = m_count_reset_value;
-        return;
-      }
+      if ( m_count.fetch_sub( 1, std::memory_order_acq_rel ) == 1 ) release();
     }
 
     void wait()
     {
-      unsigned gen = m_generation.load();
-      while ( ( gen == m_generation ) && ( m_count != 0 ) ) std::this_thread::yield();
+      unsigned const gen{ m_generation.load( std::memory_order_acquire ) };
+      while ( m_generation.load( std::memory_order_acquire ) == gen ) std::this_thread::yield();
     }
 
     void count_down_and_wait()
     {
-      unsigned gen = m_generation.load();
-      if ( --m_count == 0 )
+      unsigned const gen{ m_generation.load( std::memory_order_acquire ) };
+      if ( m_count.fetch_sub( 1, std::memory_order_acq_rel ) == 1 )
       {
-        if ( m_generation.compare_exchange_weak( gen, gen + 1 ) ) m_count = m_count_reset_value;
+        release();
         return;
       }
-      while ( ( gen == m_generation ) && ( m_count != 0 ) ) std::this_thread::yield();
+      while ( m_generation.load( std::memory_order_acquire ) == gen ) std::this_thread::yield();
     }
   };
 
@@ -500,101 +519,97 @@ namespace Utils
    |                       |__/
   \*/
 
+  //! Associative map `std::thread::id` -> `DATA *`, safe for concurrent use.
+  /*!
+   * The entries are kept sorted by thread id so that a lookup is a binary
+   * search.  Only the POINTERS are stored in the vector, so a `DATA` object
+   * never moves and the pointer returned by `search` stays valid even when
+   * another thread later grows the table.
+   *
+   * Concurrency is handled by a `std::shared_mutex`: readers share the lock,
+   * the (rare) insertion takes it exclusively and repeats the search, since
+   * another thread may have inserted the very same id in the meanwhile.
+   */
   template <typename DATA> class BinarySearch
   {
   private:
     using DATA_TYPE = std::pair<std::thread::id, DATA *>;
     mutable std::vector<DATA_TYPE> m_data;
-    mutable UTILS_SPINLOCK         m_spin_write;
-    mutable WaitWorker             m_worker_read;
+    mutable std::shared_mutex      m_mutex;
+
+    //! Index of the first entry whose id is not less than `id`.
+    /*!
+     * The caller must hold the lock.  The returned index is in
+     * `[0,m_data.size()]`, so it must be compared with `size()` BEFORE
+     * being used to access the vector.
+     */
+    size_t lower_bound( std::thread::id const & id ) const
+    {
+      size_t lo{ 0 };
+      size_t hi{ m_data.size() };
+      while ( lo < hi )
+      {
+        size_t const mid{ lo + ( ( hi - lo ) >> 1 ) };
+        if ( m_data[mid].first < id )
+          lo = mid + 1;
+        else
+          hi = mid;
+      }
+      return lo;
+    }
 
   public:
-    BinarySearch()
-    {
-      m_data.clear();
-      m_data.reserve( 64 );
-    }
+    BinarySearch( BinarySearch const & )             = delete;
+    BinarySearch & operator=( BinarySearch const & ) = delete;
+
+    BinarySearch() { m_data.reserve( 64 ); }
 
     ~BinarySearch()
     {
-      m_spin_write.wait();
+      std::unique_lock<std::shared_mutex> lock( m_mutex );
       for ( auto const & a : m_data ) delete a.second;
       m_data.clear();
-      m_spin_write.wait();
     }
 
     void clear()
     {
-      m_spin_write.wait();
+      std::unique_lock<std::shared_mutex> lock( m_mutex );
       for ( auto const & a : m_data ) delete a.second;
       m_data.clear();
       m_data.reserve( 64 );
-      m_spin_write.wait();
     }
 
+    //! Return the `DATA` associated with `id`, creating it when missing.
+    /*!
+     * \param id  thread id used as a key
+     * \param ok  set to true when the entry already existed, false when a
+     *            new one has just been created
+     */
     DATA * search( std::thread::id const & id, bool & ok ) const
     {
-      m_spin_write.wait();
-      m_worker_read.enter();
-      ok = true;
-
-      size_t U = m_data.size();
-
-      if ( U == 0 )
       {
-        m_worker_read.leave();
-        m_spin_write.lock();
-        m_worker_read.wait();
-        ok = false;
-        U  = m_data.size();
-        m_data.resize( 1 );
-        DATA_TYPE & dL = m_data[0];
-        dL.first       = id;
-        DATA * res = dL.second = new DATA();
-        m_spin_write.unlock();
-        return res;
+        std::shared_lock<std::shared_mutex> lock( m_mutex );
+        size_t const                        pos{ lower_bound( id ) };
+        if ( pos < m_data.size() && m_data[pos].first == id )
+        {
+          ok = true;
+          return m_data[pos].second;
+        }
       }
 
-      size_t L = 0;
-      while ( U - L > 1 )
+      // not found: take the lock exclusively and search again, the table may
+      // have changed between the two locks
+      std::unique_lock<std::shared_mutex> lock( m_mutex );
+      size_t const                        pos{ lower_bound( id ) };
+      if ( pos < m_data.size() && m_data[pos].first == id )
       {
-        size_t                  pos    = ( L + U ) >> 1;
-        std::thread::id const & id_pos = m_data[pos].first;
-        if ( id_pos < id )
-          L = pos;
-        else
-          U = pos;
+        ok = true;
+        return m_data[pos].second;
       }
-      DATA_TYPE & dL = m_data[L];
-      if ( dL.first == id )
-      {
-        m_worker_read.leave();
-        return dL.second;
-      }
-      DATA_TYPE & dU = m_data[U];
-      if ( dU.first == id )
-      {
-        m_worker_read.leave();
-        return dU.second;
-      }
-      m_worker_read.leave();
 
-      m_spin_write.lock();
-      m_worker_read.wait();
       ok = false;
-      if ( dL.first < id ) ++L;
-      U = m_data.size();
-      m_data.resize( U + 1 );
-      while ( U > L )
-      {
-        --U;
-        m_data[U + 1].first  = m_data[U].first;
-        m_data[U + 1].second = m_data[U].second;
-      }
-      DATA_TYPE & dL1 = m_data[L];
-      dL1.first       = id;
-      DATA * res = dL1.second = new DATA();
-      m_spin_write.unlock();
+      DATA * res{ new DATA() };
+      m_data.emplace( m_data.begin() + static_cast<std::ptrdiff_t>( pos ), id, res );
       return res;
     }
   };

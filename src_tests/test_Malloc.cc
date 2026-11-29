@@ -213,6 +213,9 @@ static void test_stress()
       case 0:
       {  // Alloca
         size_t sz = size_dist( gen );
+        // release the previous stack first: allocate() refuses to resize
+        // while memory is still handed out (and that is a fatal error)
+        mem.free();
         mem.allocate( sz );
         int64_t * ptr = mem( sz );
         if ( ptr )

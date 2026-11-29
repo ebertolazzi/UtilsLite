@@ -177,19 +177,47 @@ namespace Utils
      * Uses L2 norm instead of L∞. For box-constrained problems, computes
      * the norm of the projected gradient.
      */
-    Scalar compute_convergence_norm() const
+    Scalar compute_convergence_norm( Vector const & x, Vector const & g ) const
     {
       if ( m_box_handler.is_active() )
       {
         // Use L2 norm of projected gradient for bounded problems
-        Vector pg = m_box_handler.projected_gradient( m_x, m_g );
+        Vector pg = m_box_handler.projected_gradient( x, g );
         return pg.norm();
       }
       else
       {
         // Use L2 norm for unconstrained problems
-        return m_g.norm();
+        return g.norm();
       }
+    }
+
+    //! Convergence norm at the current point.
+    Scalar compute_convergence_norm() const { return compute_convergence_norm( m_x, m_g ); }
+
+    //! Largest step `α` such that `x + α p` is still inside the box.
+    /*!
+     * The line search evaluates the callback at `x + α p` WITHOUT projecting,
+     * so the maximum step must be clipped here, otherwise the user function is
+     * called outside its domain and the projection happens only afterwards.
+     */
+    Scalar max_feasible_step( Scalar step_max ) const
+    {
+      if ( !m_box_handler.is_active() ) return step_max;
+
+      Vector const & lo{ m_box_handler.lower() };
+      Vector const & up{ m_box_handler.upper() };
+
+      Scalar amax{ step_max };
+      for ( integer i{ 0 }; i < m_x.size(); ++i )
+      {
+        Scalar const pi{ m_p( i ) };
+        if ( pi > 0 && std::isfinite( up( i ) ) )
+          amax = std::min( amax, ( up( i ) - m_x( i ) ) / pi );
+        else if ( pi < 0 && std::isfinite( lo( i ) ) )
+          amax = std::min( amax, ( lo( i ) - m_x( i ) ) / pi );
+      }
+      return amax > 0 ? amax : Scalar( 0 );
     }
 
     /**
@@ -255,11 +283,9 @@ namespace Utils
         Scalar f_test = callback( m_x_new, &m_g_new );
         m_function_evaluations++;
 
-        // Temporarily update m_x to compute proper gradient norm
-        Vector x_backup   = m_x;
-        m_x               = m_x_new;
-        Scalar gnorm_test = compute_convergence_norm();
-        m_x               = x_backup;
+        // Gradient norm AT THE TRIAL POINT: it must be computed with the new
+        // gradient `m_g_new`, not with the gradient of the current point
+        Scalar gnorm_test = compute_convergence_norm( m_x_new, m_g_new );
 
         // FIXED: Accept only if BOTH function AND gradient conditions met
         if (
@@ -492,7 +518,15 @@ namespace Utils
       m_function_evaluations   = 0;
       m_consecutive_weak_steps = 0;  // NEW: Reset stagnation counter
       m_status                 = Status::FAILED;
+      m_total_iterations       = 0;
       integer const n          = x0.size();
+
+      // The curvature pairs of a PREVIOUS minimization are meaningless here:
+      // reusing the same object on another problem mixes the old columns with
+      // the new gradient and, when the dimension changed, the two-loop
+      // recursion works on vectors of different size.
+      m_LBFGS.resize( static_cast<size_t>( n ) );  // implies clear()
+      m_iter_since_reset = 0;
 
       // Allocate memory (only if size changed)
       if ( m_x.size() != n )
@@ -518,6 +552,19 @@ namespace Utils
       // Main optimization loop
       Scalar gnorm = compute_convergence_norm();  // FIXED: Use proper norm from start
 
+      // Starting point already optimal: stop here.  Without this test the
+      // first search direction is (numerically) zero and the line search
+      // fails, reporting LINE_SEARCH_FAILED on a perfectly solved problem.
+      if ( gnorm <= m_options.g_tol )
+      {
+        m_status               = Status::CONVERGED;
+        m_total_iterations     = 0;
+        m_final_gradient_norm  = gnorm;
+        m_final_function_value = f;
+        print_optimization_statistics();
+        return;
+      }
+
       for ( integer iter = 0; iter < m_options.max_iter; ++iter )
       {
         ++m_iter_since_reset;
@@ -536,8 +583,11 @@ namespace Utils
         Scalar pg    = m_p.dot( m_g );
         Scalar f_old = f;
 
-        // Line search
-        auto step_opt = linesearch( f, pg, m_x, m_p, callback, m_options.step_max );
+        // Line search.  The maximum step is clipped to the box: the line
+        // search evaluates the callback at `m_x + step*m_p` without
+        // projecting, so an unclipped step_max would call the user function
+        // outside the bounds.
+        auto step_opt = linesearch( f, pg, m_x, m_p, callback, max_feasible_step( m_options.step_max ) );
 
         if ( !step_opt.has_value() )
         {

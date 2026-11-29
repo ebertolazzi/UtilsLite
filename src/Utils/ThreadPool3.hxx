@@ -62,7 +62,7 @@ namespace Utils
     //! the maximum hardware threads available.
     //!
     ThreadPool3( unsigned nthread = std::max( unsigned( 1 ), unsigned( std::thread::hardware_concurrency() - 1 ) ) )
-      : m_pool( nthread )
+      : m_pool( check_nthread( nthread ) )
     {
     }
 
