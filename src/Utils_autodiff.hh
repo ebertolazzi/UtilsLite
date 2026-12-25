@@ -507,7 +507,7 @@ namespace autodiff::detail
   {
     using std::acosh;
     self.grad *= One<T>() / sqrt( self.val * self.val - One<T>() );  ///< d/dx acosh(x) = 1/√(x²-1)
-    self.val = asinh( self.val );
+    self.val = acosh( self.val );
   }
 
   /*
