@@ -1,4 +1,5 @@
 var searchData=
 [
-  ['c_20utilities_0',['C++ Utilities',['../dd/d17/group___u_t_i_l_s.html',1,'']]]
+  ['algorithms_0',['Algorithms',['../dd/d45/group___minimization.html',1,'1D Minimization Algorithms'],['../df/dfb/group___minimize.html',1,'Minimization Algorithms'],['../d2/d38/group___zeros.html',1,'Zero-Finding Algorithms']]],
+  ['allocation_20utilities_1',['Memory Allocation Utilities',['../df/dd4/group___malloc.html',1,'']]]
 ];

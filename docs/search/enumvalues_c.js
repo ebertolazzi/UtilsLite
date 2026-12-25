@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['yellow_0',['yellow',['../d1/df2/namespacerang.html#a41a68f6ed991b29fa720fcfbcd319ef9ad487dd0b55dfcacdd920ccbdaeafa351',1,'rang::yellow'],['../d1/df2/namespacerang.html#ad33ed681a0b63f07283bbb55d19da7d2ad487dd0b55dfcacdd920ccbdaeafa351',1,'rang::yellow'],['../d1/df2/namespacerang.html#a3b83d0d73d49b5a75c3b92031f2c77eead487dd0b55dfcacdd920ccbdaeafa351',1,'rang::yellow'],['../d1/df2/namespacerang.html#a42edf1c1b0d8e843ceb1208259177f08ad487dd0b55dfcacdd920ccbdaeafa351',1,'rang::yellow']]]
+  ['off_0',['Off',['../d1/df2/namespacerang.html#a9a0ad8048ed47f032f5bdb687ba64164ad15305d7a4e34e02489c74a5ef542f36',1,'rang']]]
 ];

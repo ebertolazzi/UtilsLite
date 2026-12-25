@@ -1,11 +1,12 @@
 var class_utils_1_1_thread_pool_base =
 [
-    [ "ConcreteTask", "d6/dad/class_utils_1_1_thread_pool_base_1_1_concrete_task.html", "d6/dad/class_utils_1_1_thread_pool_base_1_1_concrete_task" ],
     [ "Task", "d2/d2d/class_utils_1_1_thread_pool_base_1_1_task.html", "d2/d2d/class_utils_1_1_thread_pool_base_1_1_task" ],
-    [ "FUN", "d7/df6/class_utils_1_1_thread_pool_base.html#a6559bd5ba85caedf75829820e740d66d", null ],
+    [ "ConcreteTask", "d6/dad/class_utils_1_1_thread_pool_base_1_1_concrete_task.html", "d6/dad/class_utils_1_1_thread_pool_base_1_1_concrete_task" ],
+    [ "FUN", "d7/df6/class_utils_1_1_thread_pool_base.html#aa189ae654bf6d85e84c855efb20a9a4f", null ],
     [ "ThreadPoolBase", "d7/df6/class_utils_1_1_thread_pool_base.html#a24a2c16aa57fade2c02ae5e5527061db", null ],
     [ "ThreadPoolBase", "d7/df6/class_utils_1_1_thread_pool_base.html#afa893f6fec4c793cc70afa32070234e9", null ],
     [ "ThreadPoolBase", "d7/df6/class_utils_1_1_thread_pool_base.html#ac0295d456fb4dc846f8609facae37008", null ],
+    [ "~ThreadPoolBase", "d7/df6/class_utils_1_1_thread_pool_base.html#a6a9176288ec503c9356e6f149f278101", null ],
     [ "exec", "d7/df6/class_utils_1_1_thread_pool_base.html#a34a8181f44ebbfa9c65001b546cdd683", null ],
     [ "name", "d7/df6/class_utils_1_1_thread_pool_base.html#aba3f4b9e77dbd03601f5a3eb51cac562", null ],
     [ "operator=", "d7/df6/class_utils_1_1_thread_pool_base.html#a75976376cd0d5524f8ac74060a2b200e", null ],

@@ -12,6 +12,7 @@ var class_utils_1_1_algo_h_newton =
     [ "num_fun_D_eval", "d6/d0e/class_utils_1_1_algo_h_newton.html#a159fa40126646ab59026fd092ccda659", null ],
     [ "num_fun_eval", "d6/d0e/class_utils_1_1_algo_h_newton.html#a8563f0fa7cf177b31bfa7025cc30985c", null ],
     [ "set_max_iterations", "d6/d0e/class_utils_1_1_algo_h_newton.html#a4758a1f63a77563b470d21410f3ffacc", null ],
+    [ "set_tolerance", "d6/d0e/class_utils_1_1_algo_h_newton.html#a6368618155930aaec14d5b99f8369d9d", null ],
     [ "tolerance", "d6/d0e/class_utils_1_1_algo_h_newton.html#a77869289fd446820513e0eeac165e59b", null ],
     [ "used_iter", "d6/d0e/class_utils_1_1_algo_h_newton.html#a78f34e7749acd0aef3738a123ee4b4d0", null ]
 ];

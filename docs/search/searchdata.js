@@ -1,17 +1,19 @@
 var indexSectionsWithContent =
 {
-  0: "1234567_abcdefghilmnopqrstuvwxyz~",
-  1: "abchmnpqrstwz",
-  2: "ru",
-  3: "3cmnqrstu",
-  4: "abcdefghilmnopqrstuvwxyz~",
-  5: "acm",
-  6: "adfimnoprsv",
-  7: "bcfsw",
-  8: "abcdfgimnoruy",
-  9: "_acruv",
-  10: "acdfmostuz",
-  11: "dgilprstu"
+  0: "1_abcdefghijklmnopqrstuvwxyz~",
+  1: "abcdefghijklmnopqrstvwxyz",
+  2: "fru",
+  3: "abcdefghijklmnoprstuvwxyz",
+  4: "abcdefghijklmnopqrstuvwxyz~",
+  5: "abcdefghiklmnopqrstuvwx",
+  6: "abcdfilmoprstv",
+  7: "abcdfmnpsw",
+  8: "abcdefghilmnopqrsuwxy",
+  9: "o",
+  10: "_bcdefhprstu",
+  11: "1acdfmostuz",
+  12: "abcdefghilmnopqrstuvy",
+  13: "p"
 };
 
 var indexSectionNames =
@@ -25,9 +27,11 @@ var indexSectionNames =
   6: "typedefs",
   7: "enums",
   8: "enumvalues",
-  9: "defines",
-  10: "groups",
-  11: "pages"
+  9: "related",
+  10: "defines",
+  11: "groups",
+  12: "pages",
+  13: "concepts"
 };
 
 var indexSectionLabels =
@@ -41,8 +45,10 @@ var indexSectionLabels =
   6: "Typedefs",
   7: "Enumerations",
   8: "Enumerator",
-  9: "Macros",
-  10: "Modules",
-  11: "Pages"
+  9: "Friends",
+  10: "Macros",
+  11: "Modules",
+  12: "Pages",
+  13: "Concepts"
 };
 

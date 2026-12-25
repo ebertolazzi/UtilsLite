@@ -1,5 +1,6 @@
 var namespaces_dup =
 [
+    [ "fmt", "d4/d6d/namespacefmt.html", "d4/d6d/namespacefmt" ],
     [ "rang", "d1/df2/namespacerang.html", [
       [ "bg", "d1/df2/namespacerang.html#ad33ed681a0b63f07283bbb55d19da7d2", [
         [ "black", "d1/df2/namespacerang.html#ad33ed681a0b63f07283bbb55d19da7d2a1ffd9e753c8054cc61456ac7fac1ac89", null ],

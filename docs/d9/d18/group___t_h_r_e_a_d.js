@@ -10,58 +10,56 @@ var group___t_h_r_e_a_d =
       [ "wait", "df/d9e/class_utils_1_1_thread_pool0.html#ae76baf0539661611919773dd3661d371", null ]
     ] ],
     [ "Utils::ThreadPool1", "da/dac/class_utils_1_1_thread_pool1.html", [
-      [ "ThreadPool1", "da/dac/class_utils_1_1_thread_pool1.html#a5bf41c4def29f1735d39f8d320bc5bf8", null ],
-      [ "~ThreadPool1", "da/dac/class_utils_1_1_thread_pool1.html#a307a09f9d76ae1482c3e7e214e546df0", null ],
+      [ "ThreadPool1", "da/dac/class_utils_1_1_thread_pool1.html#a9a9a97b5e284a861bfe60174730a24f9", null ],
+      [ "~ThreadPool1", "da/dac/class_utils_1_1_thread_pool1.html#a8d28435275413c1a1f5d19d98f41e899", null ],
       [ "exec", "da/dac/class_utils_1_1_thread_pool1.html#ac576364c8f448787116ed646921b1362", null ],
       [ "name", "da/dac/class_utils_1_1_thread_pool1.html#a87484fc1f6de796cd7964fdc62ba50d1", null ],
       [ "thread_count", "da/dac/class_utils_1_1_thread_pool1.html#a7a457be0523b2abeb6a4deb1813c2eff", null ],
       [ "wait", "da/dac/class_utils_1_1_thread_pool1.html#a228fa6ff145eac0854b8fb4b91a025b3", null ]
     ] ],
     [ "Utils::ThreadPool2", "db/db7/class_utils_1_1_thread_pool2.html", [
-      [ "ThreadPool2", "db/db7/class_utils_1_1_thread_pool2.html#aa1f9033203f50284d195426ece1a07f8", null ],
-      [ "~ThreadPool2", "db/db7/class_utils_1_1_thread_pool2.html#a136b43c1ddf7912a9ca04d2362c5d685", null ],
+      [ "ThreadPool2", "db/db7/class_utils_1_1_thread_pool2.html#a2c4ed0c9eb2ca350c27c7addfde94a64", null ],
+      [ "~ThreadPool2", "db/db7/class_utils_1_1_thread_pool2.html#ab59ef752d426bb1c797dbb3660ec9095", null ],
       [ "exec", "db/db7/class_utils_1_1_thread_pool2.html#a66ffaf23f1e1aa64964dc5d95501696a", null ],
       [ "name", "db/db7/class_utils_1_1_thread_pool2.html#aff7205d2546e3b704c90f03d75d7aef3", null ],
       [ "thread_count", "db/db7/class_utils_1_1_thread_pool2.html#ac2e05243b8b771a30b82947610b8328c", null ],
       [ "wait", "db/db7/class_utils_1_1_thread_pool2.html#a1a27a2f246ac102d014613259c67aa7b", null ]
     ] ],
     [ "Utils::ThreadPool3", "d0/d7e/class_utils_1_1_thread_pool3.html", [
-      [ "ThreadPool3", "d0/d7e/class_utils_1_1_thread_pool3.html#a45832c7fbf7409a740594a411e46fa4f", null ],
-      [ "~ThreadPool3", "d0/d7e/class_utils_1_1_thread_pool3.html#ab17075dff8a5049370a64d9a11be43ac", null ],
+      [ "ThreadPool3", "d0/d7e/class_utils_1_1_thread_pool3.html#af6672c65199032886da90ebae058319a", null ],
+      [ "~ThreadPool3", "d0/d7e/class_utils_1_1_thread_pool3.html#a2c06960f1aa1161c6b87b742e8ac3711", null ],
       [ "exec", "d0/d7e/class_utils_1_1_thread_pool3.html#a5cd9a306b1d45c15eb8c6cfcee434e70", null ],
       [ "name", "d0/d7e/class_utils_1_1_thread_pool3.html#aee5fa10a2b71d067ea7c0834b2639a6a", null ],
       [ "thread_count", "d0/d7e/class_utils_1_1_thread_pool3.html#ac8d4615e2d3dd13f501e8e41ae2cddc1", null ],
       [ "wait", "d0/d7e/class_utils_1_1_thread_pool3.html#a19b65d122de80d709682d251c6bfd817", null ]
     ] ],
     [ "Utils::ThreadPool4", "d2/d3d/class_utils_1_1_thread_pool4.html", [
-      [ "ThreadPool4", "d2/d3d/class_utils_1_1_thread_pool4.html#ab63f0c60cb867f37f006fbecf545420a", null ],
-      [ "~ThreadPool4", "d2/d3d/class_utils_1_1_thread_pool4.html#a0eba6d5102c62b6fef664eeae8ec8f66", null ],
-      [ "exec", "d2/d3d/class_utils_1_1_thread_pool4.html#a0e89aa050a9a0e5e5848d42afff9cf28", null ],
+      [ "~ThreadPool4", "d2/d3d/class_utils_1_1_thread_pool4.html#a3222461c552270bcc5bca4e6b6b9ca8b", null ],
       [ "name", "d2/d3d/class_utils_1_1_thread_pool4.html#a38adf24295b9a12687c0ffd58f488d35", null ],
-      [ "thread_count", "d2/d3d/class_utils_1_1_thread_pool4.html#a768429a1f40724d2630d35fbcfea6f63", null ],
-      [ "wait", "d2/d3d/class_utils_1_1_thread_pool4.html#ac4191615558ce29ded858152ec62a04c", null ]
+      [ "ThreadPool3", "d2/d3d/class_utils_1_1_thread_pool4.html#af6672c65199032886da90ebae058319a", null ]
     ] ],
     [ "Utils::ThreadPool5", "d9/d09/class_utils_1_1_thread_pool5.html", [
-      [ "ThreadPool5", "d9/d09/class_utils_1_1_thread_pool5.html#afca26c0e25cd4b2ae79e4be8e448806a", null ],
-      [ "~ThreadPool5", "d9/d09/class_utils_1_1_thread_pool5.html#a1bde7bf5964182838b23d3edc33f4871", null ],
+      [ "ThreadPool5", "d9/d09/class_utils_1_1_thread_pool5.html#a481d31b2cad98b80361714ca9f8f9c2e", null ],
+      [ "~ThreadPool5", "d9/d09/class_utils_1_1_thread_pool5.html#aec26db3a6414fa16fc900916b2bef79d", null ],
       [ "exec", "d9/d09/class_utils_1_1_thread_pool5.html#a0339fc7bb07f56ca80de6a89bba67c8a", null ],
       [ "name", "d9/d09/class_utils_1_1_thread_pool5.html#a76f17d4dbbe88fc4d018b678781fd483", null ],
       [ "thread_count", "d9/d09/class_utils_1_1_thread_pool5.html#a5595da14c96984f353b43995e9a62224", null ],
       [ "wait", "d9/d09/class_utils_1_1_thread_pool5.html#a08dec573dd93d110a4f2568a28e55174", null ]
     ] ],
     [ "Utils::ThreadPoolBase", "d7/df6/class_utils_1_1_thread_pool_base.html", [
-      [ "ConcreteTask", "d6/dad/class_utils_1_1_thread_pool_base_1_1_concrete_task.html", [
-        [ "ConcreteTask", "d6/dad/class_utils_1_1_thread_pool_base_1_1_concrete_task.html#a2d238b976591e884239d05e08ab05d79", null ],
-        [ "execute", "d6/dad/class_utils_1_1_thread_pool_base_1_1_concrete_task.html#aaf9f94961fab67e185ae71dae94f7df6", null ]
-      ] ],
       [ "Task", "d2/d2d/class_utils_1_1_thread_pool_base_1_1_task.html", [
         [ "~Task", "d2/d2d/class_utils_1_1_thread_pool_base_1_1_task.html#abedba23ca43dd7623bf5cd2384c19764", null ],
         [ "execute", "d2/d2d/class_utils_1_1_thread_pool_base_1_1_task.html#ae96420114db563e601e1d5b244e002fe", null ]
       ] ],
-      [ "FUN", "d7/df6/class_utils_1_1_thread_pool_base.html#a6559bd5ba85caedf75829820e740d66d", null ],
+      [ "ConcreteTask", "d6/dad/class_utils_1_1_thread_pool_base_1_1_concrete_task.html", [
+        [ "ConcreteTask", "d6/dad/class_utils_1_1_thread_pool_base_1_1_concrete_task.html#aec7592d360ded2bc880dd3bf08a2a111", null ],
+        [ "execute", "d6/dad/class_utils_1_1_thread_pool_base_1_1_concrete_task.html#aaf9f94961fab67e185ae71dae94f7df6", null ]
+      ] ],
+      [ "FUN", "d7/df6/class_utils_1_1_thread_pool_base.html#aa189ae654bf6d85e84c855efb20a9a4f", null ],
       [ "ThreadPoolBase", "d7/df6/class_utils_1_1_thread_pool_base.html#a24a2c16aa57fade2c02ae5e5527061db", null ],
       [ "ThreadPoolBase", "d7/df6/class_utils_1_1_thread_pool_base.html#afa893f6fec4c793cc70afa32070234e9", null ],
       [ "ThreadPoolBase", "d7/df6/class_utils_1_1_thread_pool_base.html#ac0295d456fb4dc846f8609facae37008", null ],
+      [ "~ThreadPoolBase", "d7/df6/class_utils_1_1_thread_pool_base.html#a6a9176288ec503c9356e6f149f278101", null ],
       [ "exec", "d7/df6/class_utils_1_1_thread_pool_base.html#a34a8181f44ebbfa9c65001b546cdd683", null ],
       [ "name", "d7/df6/class_utils_1_1_thread_pool_base.html#aba3f4b9e77dbd03601f5a3eb51cac562", null ],
       [ "operator=", "d7/df6/class_utils_1_1_thread_pool_base.html#a75976376cd0d5524f8ac74060a2b200e", null ],
@@ -123,13 +121,15 @@ var group___t_h_r_e_a_d =
       [ "leave", "d6/dde/class_utils_1_1_wait_worker.html#a7653c04a6c283a21f9a1289917dab8f5", null ],
       [ "wait", "d6/dde/class_utils_1_1_wait_worker.html#ad7e0045b49aa94d941e602d7ae7faed4", null ]
     ] ],
-    [ "Utils::BinarySearch< DATA >", "d9/d96/class_utils_1_1_binary_search.html", [
+    [ "Utils::BinarySearch&lt; DATA &gt;", "d9/d96/class_utils_1_1_binary_search.html", [
+      [ "BinarySearch", "d9/d96/class_utils_1_1_binary_search.html#a6c44642eac67373c0c1b2746361e3cf5", null ],
       [ "BinarySearch", "d9/d96/class_utils_1_1_binary_search.html#ae767aab7fc65328fe32467042195f849", null ],
       [ "~BinarySearch", "d9/d96/class_utils_1_1_binary_search.html#aad23652466e1007371480644ca1fbba2", null ],
       [ "clear", "d9/d96/class_utils_1_1_binary_search.html#a3958f4ccfaa77f40a215d79e7d4b45ad", null ],
+      [ "operator=", "d9/d96/class_utils_1_1_binary_search.html#aef844381ac07258d29bab2c9c798c6ba", null ],
       [ "search", "d9/d96/class_utils_1_1_binary_search.html#a502d256be5afd71179d6e73a62e58801", null ]
     ] ],
-    [ "Utils::at_scope_exit_impl< Destructor >", "db/da5/class_utils_1_1at__scope__exit__impl.html", [
+    [ "Utils::at_scope_exit_impl&lt; Destructor &gt;", "db/da5/class_utils_1_1at__scope__exit__impl.html", [
       [ "at_scope_exit_impl", "db/da5/class_utils_1_1at__scope__exit__impl.html#a33f8601dda5b1c003ba336d7f6e6e52b", null ],
       [ "at_scope_exit_impl", "db/da5/class_utils_1_1at__scope__exit__impl.html#ac31a5c4ec041556cd6dadde56f22ab1f", null ],
       [ "at_scope_exit_impl", "db/da5/class_utils_1_1at__scope__exit__impl.html#a25eddee4119ac95eb965901893e0d3da", null ],

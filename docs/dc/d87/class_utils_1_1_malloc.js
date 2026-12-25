@@ -15,7 +15,7 @@ var class_utils_1_1_malloc =
     [ "must_be_empty", "dc/d87/class_utils_1_1_malloc.html#a756af49f55a78732ed3c7e8ee5193bf0", null ],
     [ "operator()", "dc/d87/class_utils_1_1_malloc.html#af7cff9476fb7d4eaa8bdfdcb70701528", null ],
     [ "operator()", "dc/d87/class_utils_1_1_malloc.html#a18fa97c8a7a54d406616450e5660ae48", null ],
-    [ "operator=", "dc/d87/class_utils_1_1_malloc.html#aca7e4768f320e7c3cb4292ad62a64b58", null ],
+    [ "operator=", "dc/d87/class_utils_1_1_malloc.html#ad20230889ed12582e02040ac5ddee7e7", null ],
     [ "pop", "dc/d87/class_utils_1_1_malloc.html#ac993c7b8123725a9a4729b937ae2e662", null ],
     [ "pop", "dc/d87/class_utils_1_1_malloc.html#acf5bbdd37ba2efd607942384e4b4defb", null ],
     [ "realloc", "dc/d87/class_utils_1_1_malloc.html#ace81d9c522b594f1c2e807e3fd8916dc", null ],

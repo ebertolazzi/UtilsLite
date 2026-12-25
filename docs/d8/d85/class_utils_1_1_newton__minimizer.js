@@ -1,0 +1,38 @@
+var class_utils_1_1_newton__minimizer =
+[
+    [ "Options", "da/de9/struct_utils_1_1_newton__minimizer_1_1_options.html", "da/de9/struct_utils_1_1_newton__minimizer_1_1_options" ],
+    [ "BOX", "d8/d85/class_utils_1_1_newton__minimizer.html#aaec07b1025a58dbfb4595625d6b998a4", null ],
+    [ "Callback", "d8/d85/class_utils_1_1_newton__minimizer.html#aafe679801e338352e07cb1da1012897e", null ],
+    [ "DenseMatrix", "d8/d85/class_utils_1_1_newton__minimizer.html#a1c357724db0eca6d9a7587df6479598a", null ],
+    [ "integer", "d8/d85/class_utils_1_1_newton__minimizer.html#ab3d0ca1ea86a259f1102af7758e84461", null ],
+    [ "Matrix", "d8/d85/class_utils_1_1_newton__minimizer.html#ac801537962820a0d5d2911e6c663777a", null ],
+    [ "SparseMatrix", "d8/d85/class_utils_1_1_newton__minimizer.html#ad984d4f290301a8a12c1e65ebdfbb0a5", null ],
+    [ "Vector", "d8/d85/class_utils_1_1_newton__minimizer.html#a9d3aee700703c6a9cd58763c21890af4", null ],
+    [ "Status", "d8/d85/class_utils_1_1_newton__minimizer.html#a9e95971e2f3636248a2cffdabcf97289", [
+      [ "CONVERGED", "d8/d85/class_utils_1_1_newton__minimizer.html#a9e95971e2f3636248a2cffdabcf97289ad0d58d957971f2445cffa419a01ce4a3", null ],
+      [ "MAX_ITERATIONS", "d8/d85/class_utils_1_1_newton__minimizer.html#a9e95971e2f3636248a2cffdabcf97289a447b7f31011e2e430b002ca26c06ae51", null ],
+      [ "LINE_SEARCH_FAILED", "d8/d85/class_utils_1_1_newton__minimizer.html#a9e95971e2f3636248a2cffdabcf97289a88449fbc3397eb36c047c6b2765acd11", null ],
+      [ "HESSIAN_FAILURE", "d8/d85/class_utils_1_1_newton__minimizer.html#a9e95971e2f3636248a2cffdabcf97289ac1c1c4f25d222d87605c8219c39da26b", null ],
+      [ "STALLED", "d8/d85/class_utils_1_1_newton__minimizer.html#a9e95971e2f3636248a2cffdabcf97289a4be6a75b35e47c01bca1a18f1b0ce3fb", null ],
+      [ "INVALID_INPUT", "d8/d85/class_utils_1_1_newton__minimizer.html#a9e95971e2f3636248a2cffdabcf97289ac063281d4adc16ebccfec66aa885b4dd", null ]
+    ] ],
+    [ "Newton_minimizer", "d8/d85/class_utils_1_1_newton__minimizer.html#a9c788decf0cce65665d6b66f127af727", null ],
+    [ "best_grad_norm", "d8/d85/class_utils_1_1_newton__minimizer.html#a49d93f48892159635ce6d1aeb41cdb1a", null ],
+    [ "current_lambda", "d8/d85/class_utils_1_1_newton__minimizer.html#a6de44b8cfe7edc7b5d0b72c63c37a45f", null ],
+    [ "final_f", "d8/d85/class_utils_1_1_newton__minimizer.html#af8862d9a35a51bf97c9eddce3decd45c", null ],
+    [ "final_grad_norm", "d8/d85/class_utils_1_1_newton__minimizer.html#ad24b95b496232dadb00e8f088a8b2058", null ],
+    [ "function_evals", "d8/d85/class_utils_1_1_newton__minimizer.html#a77b8e8f3474ea4a29fff9fc42f6d3576", null ],
+    [ "hessian_evals", "d8/d85/class_utils_1_1_newton__minimizer.html#a9bc4d60b016cff1fbd863725382dc191", null ],
+    [ "initial_f", "d8/d85/class_utils_1_1_newton__minimizer.html#a6b4efc9ffa853f263a7b7fe4b56a403b", null ],
+    [ "iterations", "d8/d85/class_utils_1_1_newton__minimizer.html#ad9320f4e90b4c0ec3293c21fd5908633", null ],
+    [ "line_search_evals", "d8/d85/class_utils_1_1_newton__minimizer.html#a515a56bbe7e9ee4ed5886d45b03697ea", null ],
+    [ "minimize", "d8/d85/class_utils_1_1_newton__minimizer.html#a083ff48c71986557f111c9371b482c6a", null ],
+    [ "newton_failures", "d8/d85/class_utils_1_1_newton__minimizer.html#a831ee6617b4cac9ce9daa0a1b5284015", null ],
+    [ "reset", "d8/d85/class_utils_1_1_newton__minimizer.html#a4b48f114746d08f37fc40bfc0c2f9bf1", null ],
+    [ "set_bounds", "d8/d85/class_utils_1_1_newton__minimizer.html#a44e29f0403368c584ed75a39ecd31dcd", null ],
+    [ "set_lambda", "d8/d85/class_utils_1_1_newton__minimizer.html#a48e89a410f35abe1231780b463c815dd", null ],
+    [ "set_verbosity", "d8/d85/class_utils_1_1_newton__minimizer.html#a533c2ed2479829a796d29bb5fdb100c7", null ],
+    [ "solution", "d8/d85/class_utils_1_1_newton__minimizer.html#a8caa6338d5056419ccaaf44191643cbe", null ],
+    [ "status", "d8/d85/class_utils_1_1_newton__minimizer.html#a4506265e3a3665329867372bce1b5ef5", null ],
+    [ "use_dense_solver", "d8/d85/class_utils_1_1_newton__minimizer.html#aad75daa5e6741c84f3147e12ea3fa67a", null ]
+];

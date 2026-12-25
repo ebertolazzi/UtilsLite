@@ -1,6 +1,23 @@
 var searchData=
 [
-  ['console_2ecc_0',['Console.cc',['../dd/d31/_console_8cc.html',1,'']]],
-  ['console_2ehxx_1',['Console.hxx',['../d8/d87/_console_8hxx.html',1,'']]],
-  ['cpuinfo_2ecc_2',['CPUinfo.cc',['../d0/d07/_c_p_uinfo_8cc.html',1,'']]]
+  ['badlyscaledaugmentedpowellfunction_2ehxx_0',['BadlyScaledAugmentedPowellFunction.hxx',['../d0/d48/_badly_scaled_augmented_powell_function_8hxx.html',1,'']]],
+  ['beale_2ehxx_1',['Beale.hxx',['../d3/d52/_beale_8hxx.html',1,'']]],
+  ['bertolazzi_2ehxx_2',['Bertolazzi.hxx',['../d2/d3f/_bertolazzi_8hxx.html',1,'']]],
+  ['biggsexpfunctions_2ehxx_3',['BiggsEXPfunctions.hxx',['../d7/ddf/_biggs_e_x_pfunctions_8hxx.html',1,'']]],
+  ['boggsfunction_2ehxx_4',['BoggsFunction.hxx',['../de/d58/_boggs_function_8hxx.html',1,'']]],
+  ['bohachevsky_2ehxx_5',['Bohachevsky.hxx',['../dd/dfc/_bohachevsky_8hxx.html',1,'']]],
+  ['box3_2ehxx_6',['Box3.hxx',['../d0/d35/_box3_8hxx.html',1,'']]],
+  ['boxandbettsexponentialquadraticsum_2ehxx_7',['BoxAndBettsExponentialQuadraticSum.hxx',['../de/de3/_box_and_betts_exponential_quadratic_sum_8hxx.html',1,'']]],
+  ['boxproblem_2ehxx_8',['BoxProblem.hxx',['../d5/d6b/_box_problem_8hxx.html',1,'']]],
+  ['braninrcos_2ehxx_9',['BraninRCOS.hxx',['../da/dec/_branin_r_c_o_s_8hxx.html',1,'']]],
+  ['brownalmostlinearfunction_2ehxx_10',['BrownAlmostLinearFunction.hxx',['../d7/d7f/_brown_almost_linear_function_8hxx.html',1,'']]],
+  ['brownandcontefunction_2ehxx_11',['BrownAndConteFunction.hxx',['../d6/d98/_brown_and_conte_function_8hxx.html',1,'']]],
+  ['brownanddennis_2ehxx_12',['BrownAndDennis.hxx',['../d5/df5/_brown_and_dennis_8hxx.html',1,'']]],
+  ['brownandgearhartfunction_2ehxx_13',['BrownAndGearhartFunction.hxx',['../d7/d06/_brown_and_gearhart_function_8hxx.html',1,'']]],
+  ['brownbadlyscaled_2ehxx_14',['BrownBadlyScaled.hxx',['../d5/dc7/_brown_badly_scaled_8hxx.html',1,'']]],
+  ['brownfunction_2ehxx_15',['BrownFunction.hxx',['../d0/d0d/_brown_function_8hxx.html',1,'']]],
+  ['broydenbandedfunction_2ehxx_16',['BroydenBandedFunction.hxx',['../dc/d21/_broyden_banded_function_8hxx.html',1,'']]],
+  ['broydentridiagonalfunction_2ehxx_17',['BroydenTridiagonalFunction.hxx',['../d9/d11/_broyden_tridiagonal_function_8hxx.html',1,'']]],
+  ['bunlsi_2ehxx_18',['BUNLSI.hxx',['../de/dcc/_b_u_n_l_s_i_8hxx.html',1,'']]],
+  ['burdenandfaires_2ehxx_19',['BurdenAndFaires.hxx',['../d4/d0b/_burden_and_faires_8hxx.html',1,'']]]
 ];

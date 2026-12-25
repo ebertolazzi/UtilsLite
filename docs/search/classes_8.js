@@ -1,6 +1,6 @@
 var searchData=
 [
-  ['row_0',['Row',['../d0/d29/class_utils_1_1_table_1_1_row.html',1,'Utils::Table']]],
-  ['runtime_5ferror_1',['Runtime_Error',['../db/d6b/class_utils_1_1_runtime___error.html',1,'Utils']]],
-  ['runtime_5ftraceerror_2',['Runtime_TraceError',['../d8/d7d/class_utils_1_1_runtime___trace_error.html',1,'Utils']]]
+  ['incrementallevenbergmarquardt_0',['IncrementalLevenbergMarquardt',['../d8/dc9/class_utils_1_1_incremental_levenberg_marquardt.html',1,'Utils']]],
+  ['infrefluxfunction_1',['InfRefluxFunction',['../d3/d5b/class_inf_reflux_function.html',1,'InfRefluxFunction'],['../dd/d2b/class_utils_1_1_inf_reflux_function.html',1,'Utils::InfRefluxFunction']]],
+  ['intervalarithmeticbenchmarks_2',['IntervalArithmeticBenchmarks',['../dc/dcd/class_interval_arithmetic_benchmarks.html',1,'IntervalArithmeticBenchmarks'],['../d8/d5c/class_utils_1_1_interval_arithmetic_benchmarks.html',1,'Utils::IntervalArithmeticBenchmarks']]]
 ];

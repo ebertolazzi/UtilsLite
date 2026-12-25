@@ -1,0 +1,38 @@
+var class_utils_1_1_s_q_p__minimizer =
+[
+    [ "Options", "d3/d1e/struct_utils_1_1_s_q_p__minimizer_1_1_options.html", "d3/d1e/struct_utils_1_1_s_q_p__minimizer_1_1_options" ],
+    [ "BOX", "d7/d62/class_utils_1_1_s_q_p__minimizer.html#a131d9c65ce37760b1cec6e4c2eab6cf9", null ],
+    [ "Callback", "d7/d62/class_utils_1_1_s_q_p__minimizer.html#ac8feb0913c137fc77901aaa551343cff", null ],
+    [ "integer", "d7/d62/class_utils_1_1_s_q_p__minimizer.html#a4addaa329e6dee3571ece52dd8db2356", null ],
+    [ "SparseMatrix", "d7/d62/class_utils_1_1_s_q_p__minimizer.html#ab5fae9be7fd4d2dfbca5a6b58064b7e9", null ],
+    [ "Vector", "d7/d62/class_utils_1_1_s_q_p__minimizer.html#a1d200970bd9b13c1b16c3ebdb631a2a3", null ],
+    [ "VectorI", "d7/d62/class_utils_1_1_s_q_p__minimizer.html#ac370e4003b39d0f80b03cf8bd4880e46", null ],
+    [ "Status", "d7/d62/class_utils_1_1_s_q_p__minimizer.html#a92974fc6b2a0e42909946eef9540fbbb", [
+      [ "CONVERGED", "d7/d62/class_utils_1_1_s_q_p__minimizer.html#a92974fc6b2a0e42909946eef9540fbbbad0d58d957971f2445cffa419a01ce4a3", null ],
+      [ "MAX_ITERATIONS", "d7/d62/class_utils_1_1_s_q_p__minimizer.html#a92974fc6b2a0e42909946eef9540fbbba447b7f31011e2e430b002ca26c06ae51", null ],
+      [ "QP_FAILED", "d7/d62/class_utils_1_1_s_q_p__minimizer.html#a92974fc6b2a0e42909946eef9540fbbbad314a6c68795af2b16335984395f378d", null ],
+      [ "GRADIENT_TOO_SMALL", "d7/d62/class_utils_1_1_s_q_p__minimizer.html#a92974fc6b2a0e42909946eef9540fbbba0a5d7ac095c016ef9eb819bc17dee032", null ],
+      [ "LINE_SEARCH_FAILED", "d7/d62/class_utils_1_1_s_q_p__minimizer.html#a92974fc6b2a0e42909946eef9540fbbba88449fbc3397eb36c047c6b2765acd11", null ],
+      [ "FAILED", "d7/d62/class_utils_1_1_s_q_p__minimizer.html#a92974fc6b2a0e42909946eef9540fbbbab9e14d9b2886bcff408b85aefa780419", null ]
+    ] ],
+    [ "SQP_minimizer", "d7/d62/class_utils_1_1_s_q_p__minimizer.html#aa5c9d3ce2e1ea884ad0662df265f17de", null ],
+    [ "active_constraints", "d7/d62/class_utils_1_1_s_q_p__minimizer.html#ad32dfb21e9ca197299871977851bff5e", null ],
+    [ "best_solution", "d7/d62/class_utils_1_1_s_q_p__minimizer.html#a4981acc09b35d81e350c41662a7ad6d4", null ],
+    [ "final_f", "d7/d62/class_utils_1_1_s_q_p__minimizer.html#accb0a1801e782e291245fa9ea0b736c6", null ],
+    [ "final_grad_norm", "d7/d62/class_utils_1_1_s_q_p__minimizer.html#a4a14a432e10dcf92f7dea5ae219e994b", null ],
+    [ "final_kkt_norm", "d7/d62/class_utils_1_1_s_q_p__minimizer.html#a2583be4cf7fe6beafc7e740bc1104e91", null ],
+    [ "function_evals", "d7/d62/class_utils_1_1_s_q_p__minimizer.html#a1f00dd5fbe83c272d0df9fc89cbbe45d", null ],
+    [ "hessian_evals", "d7/d62/class_utils_1_1_s_q_p__minimizer.html#a9e7c77af4ff4cde045015b2906c78e8b", null ],
+    [ "initial_f", "d7/d62/class_utils_1_1_s_q_p__minimizer.html#a981d1a46e8e87aee22071eea0edfe3a0", null ],
+    [ "iterations", "d7/d62/class_utils_1_1_s_q_p__minimizer.html#a832e9d33356362eee00aa2431281f368", null ],
+    [ "line_searches", "d7/d62/class_utils_1_1_s_q_p__minimizer.html#a4bc4918916178a1278f7528b3c3eb8ae", null ],
+    [ "method_used", "d7/d62/class_utils_1_1_s_q_p__minimizer.html#acc5625b0ee79fb2bca0317715b1cbcf9", null ],
+    [ "minimize", "d7/d62/class_utils_1_1_s_q_p__minimizer.html#a46417d8139f5f6bf15b0d298bcfd284b", null ],
+    [ "multipliers", "d7/d62/class_utils_1_1_s_q_p__minimizer.html#a01ed606f9c99d4b3fca771eed0e943e3", null ],
+    [ "options", "d7/d62/class_utils_1_1_s_q_p__minimizer.html#a7ee37ef2c836102c7727930fdb5863e8", null ],
+    [ "qp_solves", "d7/d62/class_utils_1_1_s_q_p__minimizer.html#a1e937f899a4daf2cf07d58d3c0f61892", null ],
+    [ "set_bounds", "d7/d62/class_utils_1_1_s_q_p__minimizer.html#ab6e4532c1aca853484fb77637c49dc7c", null ],
+    [ "set_options", "d7/d62/class_utils_1_1_s_q_p__minimizer.html#a239f4083791c0ca40787c27108aac5f8", null ],
+    [ "solution", "d7/d62/class_utils_1_1_s_q_p__minimizer.html#a177ae44d6c105a24c9e8eeb41fe1e97f", null ],
+    [ "status", "d7/d62/class_utils_1_1_s_q_p__minimizer.html#ad2b9fe6da91943f20036fdf55da3097b", null ]
+];

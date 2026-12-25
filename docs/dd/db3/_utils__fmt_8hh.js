@@ -1,6 +1,6 @@
 var _utils__fmt_8hh =
 [
-    [ "Utils::Runtime_Error", "db/d6b/class_utils_1_1_runtime___error.html", "db/d6b/class_utils_1_1_runtime___error" ],
+    [ "FMT_HEADER_ONLY", "dd/db3/_utils__fmt_8hh.html#a27b3249db8d77bd236109bda307bc263", null ],
     [ "UTILS_FMT_dot_HH", "dd/db3/_utils__fmt_8hh.html#a0eb0bf921da16cd164ffa14d98c0dbf5", null ],
     [ "Utils::fmt_table_bar", "d1/d7c/namespace_utils.html#aaedc99876ccc288ad1ec7811a76c3629", null ],
     [ "Utils::fmt_table_bottom_row", "d1/d7c/namespace_utils.html#ab1b339014134b2010d9ff77037da6ed1", null ],
@@ -30,5 +30,15 @@ var _utils__fmt_8hh =
     [ "Utils::fmt_table_top_row", "d1/d7c/namespace_utils.html#accfeaa652086d6ee8f0441d34382ecb8", null ],
     [ "Utils::fmt_table_top_row", "d1/d7c/namespace_utils.html#a75c20325c1affe1993312deadbbbcbd4", null ],
     [ "Utils::fmt_table_vbar", "d1/d7c/namespace_utils.html#ae14de7b412e8f508b44d806610a3edb3", null ],
-    [ "Utils::fmt_table_vdots", "d1/d7c/namespace_utils.html#a10a1c4886d90f077973b70678582be6a", null ]
+    [ "Utils::fmt_table_vdots", "d1/d7c/namespace_utils.html#a10a1c4886d90f077973b70678582be6a", null ],
+    [ "Utils::format_index_vector", "d1/d7c/namespace_utils.html#a6d7a93d8c265ab83ef7326941465a848", null ],
+    [ "Utils::format_index_vector_compact", "d1/d7c/namespace_utils.html#a258838463e0a15bfcdaac694c9a153ea", null ],
+    [ "Utils::format_reduced_vector", "d1/d7c/namespace_utils.html#a302085a5c687b7aabbf97c5313301904", null ],
+    [ "Utils::PrintColors::DETAIL", "d6/deb/namespace_utils_1_1_print_colors.html#a1096bfe4ab6f3037f953f8fcb0e66852", null ],
+    [ "Utils::PrintColors::ERROR", "d6/deb/namespace_utils_1_1_print_colors.html#a69e9f8f53d40d3cdc69ba05d02e23e68", null ],
+    [ "Utils::PrintColors::HEADER", "d6/deb/namespace_utils_1_1_print_colors.html#a832a8663887bcbd3f44fc890b26460c0", null ],
+    [ "Utils::PrintColors::INFO", "d6/deb/namespace_utils_1_1_print_colors.html#a0f08716a07776e364f8e0f3c2c170f11", null ],
+    [ "Utils::PrintColors::ITERATION", "d6/deb/namespace_utils_1_1_print_colors.html#a4c25d18169d4e203da7196ff9b96972d", null ],
+    [ "Utils::PrintColors::SUCCESS", "d6/deb/namespace_utils_1_1_print_colors.html#ab40021a0ec5f3c88d26e3133bea36dd7", null ],
+    [ "Utils::PrintColors::WARNING", "d6/deb/namespace_utils_1_1_print_colors.html#a236a5076e67a2ae7a49ee2f35fe89357", null ]
 ];

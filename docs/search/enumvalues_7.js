@@ -1,4 +1,5 @@
 var searchData=
 [
-  ['magenta_0',['magenta',['../d1/df2/namespacerang.html#a41a68f6ed991b29fa720fcfbcd319ef9a4c2a4a7078da0ac6733464eacfd00f86',1,'rang::magenta'],['../d1/df2/namespacerang.html#ad33ed681a0b63f07283bbb55d19da7d2a4c2a4a7078da0ac6733464eacfd00f86',1,'rang::magenta'],['../d1/df2/namespacerang.html#a3b83d0d73d49b5a75c3b92031f2c77eea4c2a4a7078da0ac6733464eacfd00f86',1,'rang::magenta'],['../d1/df2/namespacerang.html#a42edf1c1b0d8e843ceb1208259177f08a4c2a4a7078da0ac6733464eacfd00f86',1,'rang::magenta']]]
+  ['hessian_5ffailure_0',['HESSIAN_FAILURE',['../d8/d85/class_utils_1_1_newton__minimizer.html#a9e95971e2f3636248a2cffdabcf97289ac1c1c4f25d222d87605c8219c39da26b',1,'Utils::Newton_minimizer']]],
+  ['hybrid_1',['HYBRID',['../da/d63/class_utils_1_1_differential_evolution.html#a6ba22d95ed851b9b6dceaac046e9c9efab23d25d95bdaa5e29dfb516997587830',1,'Utils::DifferentialEvolution']]]
 ];

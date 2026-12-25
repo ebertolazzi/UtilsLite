@@ -1,6 +1,5 @@
 var searchData=
 [
-  ['ref_0',['REF',['../d7/d51/_utils___nelder_mead_8cc.html#a12d295a757419b18dbf37c1e0bb2334e',1,'Utils_NelderMead.cc']]],
-  ['rot_5fl_1',['ROT_L',['../d0/def/_utils___s_h_a3_8cc.html#aab0531141abf5e0e29c4c61ba453782a',1,'Utils_SHA3.cc']]],
-  ['rounds_2',['ROUNDS',['../d0/def/_utils___s_h_a3_8cc.html#a69479655ab94c875413d38689002ff98',1,'Utils_SHA3.cc']]]
+  ['dennis_5fand_5fgay_5fbibtex_0',['DENNIS_AND_GAY_BIBTEX',['../d2/d02/_dennis_and_gay_8hxx.html#a5b4250f0a969618350b181f3a5406767',1,'DENNIS_AND_GAY_BIBTEX:&#160;DennisAndGay.hxx'],['../da/db6/_utils__nonlinear__system__tests_8cc.html#a5b4250f0a969618350b181f3a5406767',1,'DENNIS_AND_GAY_BIBTEX:&#160;Utils_nonlinear_system_tests.cc']]],
+  ['devilliers_5fbibtex_1',['DEVILLIERS_BIBTEX',['../d1/dcd/_de_villiers_glasser_8hxx.html#a8adea0064e047be417d6b48c30c6c378',1,'DEVILLIERS_BIBTEX:&#160;DeVilliersGlasser.hxx'],['../da/db6/_utils__nonlinear__system__tests_8cc.html#a8adea0064e047be417d6b48c30c6c378',1,'DEVILLIERS_BIBTEX:&#160;Utils_nonlinear_system_tests.cc']]]
 ];

@@ -158,6 +158,35 @@ task :cppcheck do
   end
 end
 
+DOXYGEN_DIR  = File.expand_path('doxygen', __dir__)
+DOXYGEN_HTML = File.join(DOXYGEN_DIR, 'docs', 'html')
+DOCS_DIR     = File.expand_path('docs', __dir__)
+
+desc 'Build the Doxygen documentation into doxygen/docs/html'
+task :doc do
+  unless system('doxygen --version', out: File::NULL, err: File::NULL)
+    abort 'doxygen not found: install it (e.g. brew install doxygen) and retry'.red
+  end
+  # Warnings go to doxygen/docs/warnings.log so the console stays readable
+  FileUtils.mkdir_p(File.join(DOXYGEN_DIR, 'docs'))
+  Dir.chdir(DOXYGEN_DIR) do
+    sh "( cat doxyfile_utils; echo 'WARN_LOGFILE = docs/warnings.log' ) | doxygen -"
+  end
+  abort "Doxygen produced no #{File.join(DOXYGEN_HTML, 'index.html')}".red unless File.exist?(File.join(DOXYGEN_HTML, 'index.html'))
+  log = File.join(DOXYGEN_DIR, 'docs', 'warnings.log')
+  n   = File.exist?(log) ? File.readlines(log).count { |l| l.include?('warning:') } : 0
+  puts "Doxygen warnings: #{n} (see #{log})".send(n.zero? ? :green : :yellow)
+end
+
+desc 'Build the documentation and copy it into docs/ (web pages)'
+task doc_install: :doc do
+  FileUtils.rm_rf(DOCS_DIR)
+  FileUtils.mkdir_p(DOCS_DIR)
+  FileUtils.touch(File.join(DOCS_DIR, '.nojekyll'))
+  FileUtils.cp_r(File.join(DOXYGEN_HTML, '.'), DOCS_DIR)
+  puts "Documentation updated in #{DOCS_DIR}".green
+end
+
 desc 'Run CPack from build/'
 task :cpack do
   Dir.chdir('build') do

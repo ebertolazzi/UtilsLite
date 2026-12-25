@@ -1,10 +1,11 @@
 var class_utils_1_1_sturm =
 [
-    [ "dvec_t", "dd/d3f/class_utils_1_1_sturm.html#a9dc0ee35f553556a1a70aad397881ca7", null ],
+    [ "Bracket_fun", "d7/de1/class_utils_1_1_sturm_1_1_bracket__fun.html", "d7/de1/class_utils_1_1_sturm_1_1_bracket__fun" ],
+    [ "dvec_t", "dd/d3f/class_utils_1_1_sturm.html#a4ce6ad5fc873d8796e4d945b484948d9", null ],
     [ "Integer", "dd/d3f/class_utils_1_1_sturm.html#abb785482f5e3f007cc35c84f404b6db2", null ],
-    [ "Interval", "dd/d3f/class_utils_1_1_sturm.html#a0cb91a46d94e762ae5cf495bd44b7dfc", null ],
+    [ "Interval", "dd/d3f/class_utils_1_1_sturm.html#a6ac0df2990ff610aabae1fcb809d5105", null ],
     [ "Poly_t", "dd/d3f/class_utils_1_1_sturm.html#a2e3a258a99b953e1fc3cd6126a419d98", null ],
-    [ "Sturm", "dd/d3f/class_utils_1_1_sturm.html#aa7b22a96380d8ceadd1c7b6b4bc2b5ab", null ],
+    [ "Sturm", "dd/d3f/class_utils_1_1_sturm.html#aac99ca031d82a49ddccb6f624537be6d", null ],
     [ "a", "dd/d3f/class_utils_1_1_sturm.html#a99debcb56db9be766de438e0a2dd9cc4", null ],
     [ "b", "dd/d3f/class_utils_1_1_sturm.html#aa4b6a427207c85065ae0d28015739f8e", null ],
     [ "build", "dd/d3f/class_utils_1_1_sturm.html#a91e5fdb8b352f84b575d43c2845b17ef", null ],

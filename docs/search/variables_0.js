@@ -1,4 +1,25 @@
 var searchData=
 [
-  ['allocatedbytes_0',['AllocatedBytes',['../df/dd4/group___malloc.html#ga28a88a723be345346e88d882d27c6206',1,'Utils']]]
+  ['absolute_5fprogress_5fthreshold_0',['absolute_progress_threshold',['../d3/dc6/struct_utils_1_1_l_b_f_g_s___block_coordinate_1_1_options.html#a9d883bd1a0cfc702c0b32b5e02e63d6c',1,'Utils::LBFGS_BlockCoordinate::Options']]],
+  ['absolute_5ftolerance_1',['absolute_tolerance',['../d5/d28/struct_utils_1_1_minimize___b_b_o_x___newton__details_1_1_options.html#acd26b971badc1c08d50b8d6362da025b',1,'Utils::Minimize_BBOX_Newton_details::Options::absolute_tolerance'],['../da/d0f/struct_utils_1_1_t_r_o_n__details_1_1_options.html#af9b6bada7d752f263a51194bb9fb2f32',1,'Utils::TRON_details::Options::absolute_tolerance']]],
+  ['acceptance_5fthreshold_2',['acceptance_threshold',['../d2/d24/struct_utils_1_1_small_t_r_o_n__details_1_1_options.html#a3aea6db65ff8bc48d396fa7d4c8cf62f',1,'Utils::SmallTRON_details::Options::acceptance_threshold'],['../da/d0f/struct_utils_1_1_t_r_o_n__details_1_1_options.html#a31ac64fa7aa20ada5b11784663e1e07b',1,'Utils::TRON_details::Options::acceptance_threshold'],['../dc/dcd/struct_utils_1_1_t_r_o_n_1_1_options.html#ad1c2daa7f41c099ff126c61d85845e9a',1,'Utils::TRON::Options::acceptance_threshold']]],
+  ['accepted_5fiterations_3',['accepted_iterations',['../df/dba/struct_utils_1_1_t_r_o_n__details_1_1_result.html#a58178fafbe2de827581f2c3b84fd0b75',1,'Utils::TRON_details::Result']]],
+  ['account_5ffor_5fregularization_4',['account_for_regularization',['../d9/d96/struct_utils_1_1_parametric_sensitivity_1_1_options.html#a88b7dddaf979b01d7ffe3f7549d97d0e',1,'Utils::ParametricSensitivity::Options']]],
+  ['active_5fabsolute_5ftolerance_5',['active_absolute_tolerance',['../da/d0f/struct_utils_1_1_t_r_o_n__details_1_1_options.html#a3bc091f780ee091622059570f0eee4a0',1,'Utils::TRON_details::Options']]],
+  ['active_5frelative_5ftolerance_6',['active_relative_tolerance',['../da/d0f/struct_utils_1_1_t_r_o_n__details_1_1_options.html#a5143ac87170da900e2bb18d6b1c3dff7',1,'Utils::TRON_details::Options']]],
+  ['active_5fset_5ftolerance_7',['active_set_tolerance',['../d9/d96/struct_utils_1_1_parametric_sensitivity_1_1_options.html#adda8816444e1cbf5a1477189dc1fbb9a',1,'Utils::ParametricSensitivity::Options']]],
+  ['active_5ftol_8',['active_tol',['../d3/d1e/struct_utils_1_1_s_q_p__minimizer_1_1_options.html#a2d81dfd698fd5af30eb226b390807740',1,'Utils::SQP_minimizer::Options']]],
+  ['adaptive_5fblock_5fsize_9',['adaptive_block_size',['../d3/dc6/struct_utils_1_1_l_b_f_g_s___block_coordinate_1_1_options.html#adc7e70bc6bfa0cdd14d0e54e1e39756c',1,'Utils::LBFGS_BlockCoordinate::Options']]],
+  ['adaptive_5flambda_5finit_10',['adaptive_lambda_init',['../da/de9/struct_utils_1_1_newton__minimizer_1_1_options.html#a20384c9570bd3f90f471d7b4268eb076',1,'Utils::Newton_minimizer::Options']]],
+  ['adaptive_5fmu_5fupdate_11',['adaptive_mu_update',['../df/de0/struct_utils_1_1minimize___b_b_o_x___i_p_newton_1_1_options.html#ac99778a82a62b33b320bfd8313cf310d',1,'Utils::minimize_BBOX_IPNewton::Options']]],
+  ['adaptive_5fparameters_12',['adaptive_parameters',['../d2/d35/struct_utils_1_1_nelder_mead__classic_1_1_options.html#ad48c1e1b8c0ab60124434dbeef1fe66e',1,'Utils::NelderMead_classic::Options']]],
+  ['alive_13',['alive',['../d6/d4b/struct_utils_1_1_pareto_front_1_1_entry.html#a02899b5b7f2b08a000c002bec5415ac8',1,'Utils::ParetoFront::Entry']]],
+  ['allocatedbytes_14',['AllocatedBytes',['../d1/d7c/namespace_utils.html#a28a88a723be345346e88d882d27c6206',1,'Utils']]],
+  ['alpha_5finit_15',['alpha_init',['../d3/d1e/struct_utils_1_1_s_q_p__minimizer_1_1_options.html#a73c1f63903002f444737077b0c413999',1,'Utils::SQP_minimizer::Options']]],
+  ['alpha_5fmin_16',['alpha_min',['../df/de0/struct_utils_1_1minimize___b_b_o_x___i_p_newton_1_1_options.html#a52a5c5bd5a242dc800a244e5c7fd5a63',1,'Utils::minimize_BBOX_IPNewton::Options::alpha_min'],['../d3/d1e/struct_utils_1_1_s_q_p__minimizer_1_1_options.html#a7f8313f4d8e45c3de0c05e8dd7633519',1,'Utils::SQP_minimizer::Options::alpha_min']]],
+  ['alpha_5freduction_17',['alpha_reduction',['../df/de0/struct_utils_1_1minimize___b_b_o_x___i_p_newton_1_1_options.html#a739f291e3b6d456e1df784f0db247a70',1,'Utils::minimize_BBOX_IPNewton::Options']]],
+  ['armijo_5fc1_18',['armijo_c1',['../df/de0/struct_utils_1_1minimize___b_b_o_x___i_p_newton_1_1_options.html#aff4975f7254885b2810c8d7e10cecb83',1,'Utils::minimize_BBOX_IPNewton::Options']]],
+  ['atol_19',['atol',['../d2/d24/struct_utils_1_1_small_t_r_o_n__details_1_1_options.html#a22d2ed7fb091358ed892dc8252ac2510',1,'Utils::SmallTRON_details::Options::atol'],['../dc/dcd/struct_utils_1_1_t_r_o_n_1_1_options.html#ae29e5be1f43d7c3444e842beba8946ec',1,'Utils::TRON::Options::atol']]],
+  ['available_5fphysical_20',['available_physical',['../d3/db0/struct_utils_1_1_memory_info.html#a1c36adb759ddc4e62a139ccc21ba3932',1,'Utils::MemoryInfo']]],
+  ['available_5fvirtual_21',['available_virtual',['../d3/db0/struct_utils_1_1_memory_info.html#ae6d0ab7a9685518c3d7aed792b535464',1,'Utils::MemoryInfo']]]
 ];

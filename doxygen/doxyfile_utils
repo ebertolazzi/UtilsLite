@@ -6,7 +6,7 @@ PROJECT_NAME           = "UtilsLite"
 # Imposta la descrizione del progetto
 PROJECT_BRIEF          = "Utilities for C++ programming"
 
-PROJECT_LOGO           = dc48Ky8di.png
+PROJECT_LOGO           = main_icon.png
 PROJECT_ICON           = magnet-icon.png
 
 # Imposta la directory in cui sono contenuti i file sorgente

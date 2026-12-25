@@ -1,5 +1,4 @@
 var searchData=
 [
-  ['bg_0',['bg',['../d1/df2/namespacerang.html#ad33ed681a0b63f07283bbb55d19da7d2',1,'rang']]],
-  ['bgb_1',['bgB',['../d1/df2/namespacerang.html#a42edf1c1b0d8e843ceb1208259177f08',1,'rang']]]
+  ['archtype_0',['ArchType',['../d4/d15/class_utils_1_1_architecture.html#a0b155cb52eb71ee998cf6d019b60064c',1,'Utils::Architecture']]]
 ];
