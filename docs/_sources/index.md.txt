@@ -71,6 +71,14 @@ cmake --install build          # into lib/ when top level
 ```
 :::
 
+:::{tab-item} rake
+```bash
+rake build   # configure and build with CMake/Ninja
+rake test    # build the tests and run CTest
+rake doc     # build this documentation
+```
+:::
+
 :::{tab-item} FetchContent
 ```cmake
 include( FetchContent )

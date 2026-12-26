@@ -15,6 +15,8 @@ cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build build
 ```
 
+The same steps are wrapped by `rake build`, `rake test` and `rake doc`.
+
 To build and run the tests:
 
 ```bash
