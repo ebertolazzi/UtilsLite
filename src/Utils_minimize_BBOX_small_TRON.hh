@@ -137,13 +137,28 @@ namespace Utils::SmallTRON_details
     {
     }
 
-    /** \brief Evaluate the objective function at \p x. */
+    /**
+     * \brief Evaluate the objective function at \p x.
+     * \param x Evaluation point.
+     * \param[out] f Objective value.
+     * \return Success flag returned by the objective callable.
+     */
     bool objective( ConstVectorRef<Real> x, Real & f ) { return static_cast<bool>( obj_( x, f ) ); }
 
-    /** \brief Evaluate the objective gradient at \p x. */
+    /**
+     * \brief Evaluate the objective gradient at \p x.
+     * \param x Evaluation point.
+     * \param[out] g Gradient.
+     * \return Success flag returned by the gradient callable.
+     */
     bool gradient( ConstVectorRef<Real> x, VectorRef<Real> g ) { return static_cast<bool>( grad_( x, g ) ); }
 
-    /** \brief Evaluate the full Hessian matrix \f$H(x)\f$. */
+    /**
+     * \brief Evaluate the full Hessian matrix \f$H(x)\f$.
+     * \param x Evaluation point.
+     * \param[out] H Hessian matrix.
+     * \return Success flag returned by the Hessian callable.
+     */
     bool hessian( ConstVectorRef<Real> x, MatrixRef<Real> H ) { return static_cast<bool>( hess_( x, H ) ); }
 
   private:
@@ -250,39 +265,39 @@ namespace Utils::SmallTRON_details
    */
   template <typename Real = double> struct Options
   {
-    static constexpr Real eps = std::numeric_limits<Real>::epsilon();
+    static constexpr Real eps = std::numeric_limits<Real>::epsilon();  //!< machine epsilon of `Real`
 
     // Algorithm parameters (see Lin & More).
-    Real mu_0  = Real( 1 ) / Real( 100 );  // in (0, 1/2): sufficient decrease
-    Real mu_1  = Real( 1 );                // in (0, inf): Cauchy step / radius ratio
-    Real sigma = Real( 10 );               // in (1, inf): inter/extrapolation factor
+    Real mu_0  = Real( 1 ) / Real( 100 );  //!< in (0, 1/2): sufficient decrease
+    Real mu_1  = Real( 1 );                //!< in (0, inf): Cauchy step / radius ratio
+    Real sigma = Real( 10 );               //!< in (1, inf): inter/extrapolation factor
 
     // Tolerances: stop when ||x - P(x - g)|| <= atol + rtol * ||x0 - P(x0 -
     // g0)||. Unified to 1e-9 in inf-norm for all BBOX solvers.
-    Real atol = Real( 1e-9 );
-    Real rtol = Real( 1e-9 );
+    Real atol = Real( 1e-9 );  //!< absolute tolerance on the projected-gradient mapping
+    Real rtol = Real( 1e-9 );  //!< relative tolerance on the projected-gradient mapping
     // A non-positive value selects the scale-aware machine-precision floor.
     // Positive values are absolute user overrides, never allowed below that
     // floor.  Keeping these tests independent of the first-order tolerance
     // forces one final, genuinely negligible Newton step and applies the
     // second-order test at the backward-error level of the eigensolver.
-    Real step_tolerance             = Real( 0 );
-    Real curvature_tolerance        = Real( 0 );
-    Real projected_newton_tolerance = Real( 1 ) / Real( 10 );
+    Real step_tolerance             = Real( 0 );  //!< tolerance on the last trial step (non-positive selects the machine-precision floor)
+    Real curvature_tolerance        = Real( 0 );  //!< tolerance on negative curvature of the reduced Hessian (non-positive selects the machine-precision floor)
+    Real projected_newton_tolerance = Real( 1 ) / Real( 10 );  //!< relative tolerance of the projected Newton phase
 
     // Budgets.
-    int max_iterations                  = 1000;
-    int max_evaluations                 = -1;  // objective evaluations, -1 = unlimited
-    int max_projected_newton_iterations = 50;
+    int max_iterations                  = 1000;  //!< maximum number of outer iterations
+    int max_evaluations                 = -1;  //!< objective evaluations, -1 = unlimited
+    int max_projected_newton_iterations = 50;  //!< maximum number of projected Newton iterations per outer iteration
 
     // Trust region (TRONTrustRegion defaults).
-    Real max_radius            = std::min( Real( 1 ) / std::sqrt( 2 * eps ), Real( 100 ) );
-    Real acceptance_threshold  = Real( 1 ) / Real( 10000 );
-    Real decrease_threshold    = Real( 1 ) / Real( 4 );
-    Real increase_threshold    = Real( 3 ) / Real( 4 );
-    Real large_decrease_factor = Real( 1 ) / Real( 4 );
-    Real small_decrease_factor = Real( 1 ) / Real( 2 );
-    Real increase_factor       = Real( 4 );
+    Real max_radius            = std::min( Real( 1 ) / std::sqrt( 2 * eps ), Real( 100 ) );  //!< maximum trust-region radius
+    Real acceptance_threshold  = Real( 1 ) / Real( 10000 );  //!< minimum actual/predicted reduction ratio to accept a step
+    Real decrease_threshold    = Real( 1 ) / Real( 4 );  //!< ratio below which the radius is decreased
+    Real increase_threshold    = Real( 3 ) / Real( 4 );  //!< ratio above which the radius may be increased
+    Real large_decrease_factor = Real( 1 ) / Real( 4 );  //!< radius reduction factor for a poor ratio
+    Real small_decrease_factor = Real( 1 ) / Real( 2 );  //!< radius reduction factor for a mediocre ratio
+    Real increase_factor       = Real( 4 );  //!< radius growth factor for a good ratio
 
     // Optional cubic-regularization guidance.  The original TRON quadratic
     // model is unchanged: this only caps its trust-region radius by
@@ -292,15 +307,15 @@ namespace Utils::SmallTRON_details
     // where M estimates the local Lipschitz constant of the Hessian from
     // consecutive explicit Hessians.  Thus no second diagonal shift is added
     // to the one already generated by the trust-region subproblem.
-    bool use_cubic_radius       = true;
-    Real cubic_initial_estimate = Real( 1 );
-    Real cubic_min_estimate     = std::sqrt( eps );
-    Real cubic_max_estimate     = Real( 1 ) / std::sqrt( eps );
-    Real cubic_increase_factor  = Real( 2 );
-    Real cubic_decrease_factor  = Real( 1 ) / Real( 2 );
-    Real cubic_radius_factor    = Real( 1 );
+    bool use_cubic_radius       = true;  //!< if true, cap the trust-region radius with the cubic-regularization estimate
+    Real cubic_initial_estimate = Real( 1 );  //!< initial estimate of the Hessian Lipschitz constant
+    Real cubic_min_estimate     = std::sqrt( eps );  //!< lower safeguard of the Lipschitz estimate
+    Real cubic_max_estimate     = Real( 1 ) / std::sqrt( eps );  //!< upper safeguard of the Lipschitz estimate
+    Real cubic_increase_factor  = Real( 2 );  //!< growth factor of the Lipschitz estimate
+    Real cubic_decrease_factor  = Real( 1 ) / Real( 2 );  //!< reduction factor of the Lipschitz estimate
+    Real cubic_radius_factor    = Real( 1 );  //!< multiplier in the cubic radius formula
 
-    int verbose = 0;  // print every `verbose` iterations, 0 = silent
+    int verbose = 0;  //!< print every `verbose` iterations, 0 = silent
 
     /**
      * \brief Set all convergence tolerances consistently from a single value.
@@ -323,8 +338,20 @@ namespace Utils::SmallTRON_details
     }
 
     // Unified setters (same name across all BBOX solvers)
+    /*!
+     * Set the maximum number of outer iterations.
+     * \param n Maximum number of iterations.
+     */
     void set_max_iterations( int n ) { max_iterations = n; }
+    /*!
+     * Set the absolute tolerance `atol`.
+     * \param t Tolerance value.
+     */
     void set_absolute_tolerance( Real t ) { atol = t; }
+    /*!
+     * Set the relative tolerance `rtol`.
+     * \param t Tolerance value.
+     */
     void set_relative_tolerance( Real t ) { rtol = t; }
   };
 
@@ -334,28 +361,28 @@ namespace Utils::SmallTRON_details
    */
   template <typename Real = double> struct Result
   {
-    Vector<Real> x;
-    Real         objective                     = std::numeric_limits<Real>::quiet_NaN();
-    Real         dual_feas                     = std::numeric_limits<Real>::quiet_NaN();  // ||P(x - g) - x||
-    Real         primal_feas                   = Real( 0 );                               // bound violation
-    Real         step_norm                     = std::numeric_limits<Real>::infinity();   // norm of the last trial step
-    Real         minimum_eigenvalue            = std::numeric_limits<Real>::quiet_NaN();
-    Real         optimality_tolerance          = std::numeric_limits<Real>::quiet_NaN();
-    Real         effective_step_tolerance      = std::numeric_limits<Real>::quiet_NaN();
-    Real         effective_curvature_tolerance = std::numeric_limits<Real>::quiet_NaN();
-    Real         radius                        = Real( 0 );
-    Real         cubic_radius                  = std::numeric_limits<Real>::infinity();
-    Real         cubic_lambda                  = Real( 0 );
-    Real         hessian_lipschitz_estimate    = Real( 0 );
-    int          iterations                    = 0;
-    int          function_evaluations          = 0;
-    int          gradient_evaluations          = 0;
-    int          hessian_evaluations           = 0;
-    Status       status                        = Status::unknown;
+    Vector<Real> x;  //!< final point
+    Real         objective                     = std::numeric_limits<Real>::quiet_NaN();  //!< objective value at the final point
+    Real         dual_feas                     = std::numeric_limits<Real>::quiet_NaN();  //!< ||P(x - g) - x||
+    Real         primal_feas                   = Real( 0 );                               //!< bound violation
+    Real         step_norm                     = std::numeric_limits<Real>::infinity();   //!< norm of the last trial step
+    Real         minimum_eigenvalue            = std::numeric_limits<Real>::quiet_NaN();  //!< minimum eigenvalue of the reduced Hessian (NaN if not computed)
+    Real         optimality_tolerance          = std::numeric_limits<Real>::quiet_NaN();  //!< effective projected-gradient tolerance used for the stopping test
+    Real         effective_step_tolerance      = std::numeric_limits<Real>::quiet_NaN();  //!< effective tolerance used for the step test
+    Real         effective_curvature_tolerance = std::numeric_limits<Real>::quiet_NaN();  //!< effective tolerance used for the curvature test
+    Real         radius                        = Real( 0 );  //!< final trust-region radius
+    Real         cubic_radius                  = std::numeric_limits<Real>::infinity();  //!< last cubic-regularization radius cap
+    Real         cubic_lambda                  = Real( 0 );  //!< cubic-regularization parameter sqrt(M ||pi(x)||) of the last iteration (0 if inactive)
+    Real         hessian_lipschitz_estimate    = Real( 0 );  //!< estimate of the local Lipschitz constant of the Hessian
+    int          iterations                    = 0;  //!< number of outer iterations performed
+    int          function_evaluations          = 0;  //!< number of objective evaluations
+    int          gradient_evaluations          = 0;  //!< number of gradient evaluations
+    int          hessian_evaluations           = 0;  //!< number of Hessian evaluations
+    Status       status                        = Status::unknown;  //!< termination status
 
     /**
      * \brief Test whether first-order stationarity was reached.
-     * \return `true` only for \ref Status::first_order.
+     * \return `true` only for `Status::first_order`.
      */
     [[nodiscard]] bool solved() const noexcept { return status == Status::first_order; }
   };
@@ -406,9 +433,9 @@ namespace Utils::SmallTRON_details
      */
     template <typename Real> struct Breakpoints
     {
-      Eigen::Index count = 0;
-      Real         min   = Real( 0 );
-      Real         max   = Real( 0 );
+      Eigen::Index count = 0;  //!< number of components with nonzero direction
+      Real         min   = Real( 0 );  //!< smallest breakpoint
+      Real         max   = Real( 0 );  //!< largest breakpoint
     };
 
     /**
@@ -733,7 +760,7 @@ namespace Utils::SmallTRON_details
   template <typename Real = double> class Minimize_BBOX_SmallTRON
   {
   public:
-    using Vec = Vector<Real>;
+    using Vec = Vector<Real>;  //!< dense vector type
 
     /**
      * \brief Construct a solver and allocate workspace for \p nvar variables.
@@ -743,9 +770,15 @@ namespace Utils::SmallTRON_details
     explicit Minimize_BBOX_SmallTRON( Eigen::Index nvar = 0, Options<Real> options = {} ) : m_options( options )
     { resize( nvar ); }
 
-    /** \brief Mutable access to the solver options. */
+    /**
+     * \brief Mutable access to the solver options.
+     * \return Reference to the options.
+     */
     [[nodiscard]] Options<Real> & options() noexcept { return m_options; }
-    /** \brief Read-only access to the solver options. */
+    /**
+     * \brief Read-only access to the solver options.
+     * \return Constant reference to the options.
+     */
     [[nodiscard]] Options<Real> const & options() const noexcept { return m_options; }
 
     /**
@@ -779,6 +812,10 @@ namespace Utils::SmallTRON_details
      *
      * This convenience overload delegates to the bound-constrained method using
      * \f$(-\infty,+\infty)\f$ bounds for every variable.
+     *
+     * \param problem Objective/derivative provider.
+     * \param x0 Initial point.
+     * \return Final iterate, diagnostic counters, and termination status.
      */
     template <typename Problem>
       requires ProblemFor<Problem, Real>
@@ -797,7 +834,7 @@ namespace Utils::SmallTRON_details
      * then uses the projected-gradient mapping
      * \f$P(x-g)-x\f$ as its first-order stationarity measure.  The initial norm
      * defines the relative convergence scale, while the initial trust-region
-     * radius is chosen from that norm and clipped by \ref Options::max_radius.
+     * radius is chosen from that norm and clipped by `Options::max_radius`.
      *
      * At each outer iteration the Hessian evaluation point is frozen in `xc_`.
      * The Cauchy phase constructs a feasible descent step for the local quadratic
@@ -805,7 +842,7 @@ namespace Utils::SmallTRON_details
      * active at their bounds, using an explicitly assembled reduced Hessian and
      * Eigen's self-adjoint direct eigensolver.
      * The resulting trial point is accepted when the actual/predicted reduction
-     * ratio exceeds \ref Options::acceptance_threshold.  The radius is updated
+     * ratio exceeds `Options::acceptance_threshold`.  The radius is updated
      * regardless of acceptance from this ratio and a one-dimensional quadratic
      * interpolation estimate.
      *
@@ -1159,6 +1196,20 @@ namespace Utils::SmallTRON_details
       return res;
     }
 
+    /*!
+     * Minimize over a box using three callables, wrapped with `make_problem`.
+     *
+     * \tparam Obj  Objective callable.
+     * \tparam Grad Gradient callable.
+     * \tparam Hess Hessian callable.
+     * \param obj Objective callable.
+     * \param grad Gradient callable.
+     * \param hess Hessian callable.
+     * \param x0 Initial point.
+     * \param lower Componentwise lower bounds.
+     * \param upper Componentwise upper bounds.
+     * \return Final iterate, diagnostic counters, and termination status.
+     */
     template <typename Obj, typename Grad, typename Hess> Result<Real> solve(
       Obj &&               obj,
       Grad &&              grad,
@@ -1173,7 +1224,15 @@ namespace Utils::SmallTRON_details
     }
 
     // Unified setters (same name across all BBOX solvers)
+    /*!
+     * Set all convergence tolerances (see Options::set_tolerances).
+     * \param tol Base tolerance value.
+     */
     void set_tolerances( Real tol ) { this->options().set_tolerances( tol ); }
+    /*!
+     * Set the maximum number of outer iterations.
+     * \param n Maximum number of iterations.
+     */
     void set_max_iterations( int n ) { this->options().set_max_iterations( n ); }
 
 

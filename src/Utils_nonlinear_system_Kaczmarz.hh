@@ -45,20 +45,41 @@
 namespace Utils
 {
 
+  /*!
+   * \brief Nonlinear Kaczmarz solver for systems of nonlinear equations
+   *
+   * Solves \f$ f(x) = 0 \f$ by projecting, at each iteration, onto the linearization of a single equation
+   * (or of a block of equations): given the selected equation \f$ f_i \f$,
+   * \f[ x_{k+1} = x_k - \lambda \frac{f_i(x_k)}{\|\nabla f_i(x_k)\|^2} \nabla f_i(x_k) \f]
+   * where \f$ \lambda \f$ is the relaxation parameter, optionally refined by an Armijo line search.
+   * The equation is chosen according to SelectionStrategy. The system is described by a NonlinearSystem.
+   */
   class NonlinearKaczmarz
   {
   public:
+    //! Integer (index) type
     using integer      = Eigen::Index;
+    //! Real number type
     using real_type    = double;
+    //! Dense vector type
     using Vector       = Eigen::Matrix<real_type, Eigen::Dynamic, 1>;
+    //! Dense matrix type
     using Matrix       = Eigen::Matrix<real_type, Eigen::Dynamic, Eigen::Dynamic>;
+    //! Sparse matrix type
     using SparseMatrix = Eigen::SparseMatrix<real_type>;
 
+    /*!
+     * \brief Strategy used to select the equation used at each iteration
+     */
     enum SelectionStrategy
     {
+      //! Equations are selected cyclically
       CYCLIC,           // Selezione ciclica delle equazioni
+      //! Equations are selected at random with uniform probability
       RANDOM_UNIFORM,   // Selezione casuale uniforme
+      //! Equations are selected at random with probability proportional to the absolute residual
       RANDOM_WEIGHTED,  // Selezione casuale pesata per residuo
+      //! The equation with the largest absolute residual is selected
       GREEDY            // Selezione dell'equazione con residuo massimo
     };
 
@@ -111,54 +132,109 @@ namespace Utils
     // SETTERS CON VALIDAZIONE
     // ========================================================================
 
+    /*!
+     * \brief Set the absolute tolerance on the residual norm
+     *
+     * \param tol Tolerance (must be positive)
+     */
     void set_tolerance( real_type tol )
     {
       Utils::Check( tol > 0, "Tolerance must be positive" );
       m_tolerance = tol;
     }
 
+    /*!
+     * \brief Set the tolerance on the residual norm relative to the initial one
+     *
+     * \param tol Relative tolerance (must be positive)
+     */
     void set_relative_tolerance( real_type tol )
     {
       Utils::Check( tol > 0, "Relative tolerance must be positive" );
       m_relative_tolerance = tol;
     }
 
+    /*!
+     * \brief Set the maximum number of iterations
+     *
+     * \param max_iter Maximum number of iterations (must be positive)
+     */
     void set_max_iterations( integer max_iter )
     {
       Utils::Check( max_iter > 0, "Max iterations must be positive" );
       m_max_iterations = max_iter;
     }
 
+    /*!
+     * \brief Set the maximum number of function evaluations
+     *
+     * \param max_feval Maximum number of function evaluations (must be positive)
+     */
     void set_max_function_evals( integer max_feval )
     {
       Utils::Check( max_feval > 0, "Max function evaluations must be positive" );
       m_max_function_evals = max_feval;
     }
 
+    /*!
+     * \brief Set the relaxation parameter \f$ \lambda \f$
+     *
+     * \param lambda Relaxation parameter, must be in \f$ (0, 2] \f$
+     */
     void set_relaxation( real_type lambda )
     {
       Utils::Check( lambda > 0 && lambda <= MAX_RELAXATION, "Relaxation parameter must be in (0, 2]" );
       m_relaxation = lambda;
     }
 
+    /*!
+     * \brief Set the equation selection strategy
+     *
+     * \param s Selection strategy
+     */
     void set_strategy( SelectionStrategy s ) { m_strategy = s; }
 
+    /*!
+     * \brief Enable or disable the Armijo line search on the relaxation parameter
+     *
+     * \param use true to enable the line search
+     */
     void set_use_line_search( bool use ) { m_use_line_search = use; }
 
+    /*!
+     * \brief Set the step reduction factor of the line search
+     *
+     * \param beta Reduction factor, must be in \f$ (0, 1) \f$
+     */
     void set_line_search_beta( real_type beta )
     {
       Utils::Check( beta > 0 && beta < 1, "Beta must be in (0, 1)" );
       m_line_search_beta = beta;
     }
 
+    /*!
+     * \brief Set the sufficient decrease constant (Armijo condition) of the line search
+     *
+     * \param c1 Constant, must be in \f$ (0, 0.5) \f$
+     */
     void set_line_search_c1( real_type c1 )
     {
       Utils::Check( c1 > 0 && c1 < 0.5, "c1 must be in (0, 0.5)" );
       m_line_search_c1 = c1;
     }
 
+    /*!
+     * \brief Seed the random number generator used by the random selection strategies
+     *
+     * \param seed Seed value
+     */
     void set_random_seed( unsigned seed ) { m_random_engine.seed( seed ); }
 
+    /*!
+     * \brief Set the verbosity level
+     *
+     * \param level 0 = silent, 1 = summary, 2 = detailed
+     */
     void set_verbose_level( integer level )
     {
       Utils::Check( level >= 0 && level <= 2, "Verbose level must be 0, 1, or 2" );
@@ -169,13 +245,53 @@ namespace Utils
     // GETTERS
     // ========================================================================
 
+    /*!
+     * \brief Number of iterations of the last solve
+     *
+     * \return Number of iterations
+     */
     integer   get_num_iterations() const { return m_num_iterations; }
+    /*!
+     * \brief Number of function evaluations of the last solve
+     *
+     * \return Number of function evaluations
+     */
     integer   get_num_function_evals() const { return m_num_function_evals; }
+    /*!
+     * \brief Number of Jacobian evaluations of the last solve
+     *
+     * \return Number of Jacobian evaluations
+     */
     integer   get_num_jacobian_evals() const { return m_num_jacobian_evals; }
+    /*!
+     * \brief Number of successful line searches of the last solve
+     *
+     * \return Number of line searches
+     */
     integer   get_num_line_searches() const { return m_num_line_searches; }
+    /*!
+     * \brief Check if the last solve converged
+     *
+     * \return true if the last solve converged
+     */
     bool      has_converged() const { return m_converged; }
+    /*!
+     * \brief Residual norm at the end of the last solve
+     *
+     * \return Euclidean norm of the final residual
+     */
     real_type get_final_residual() const { return m_final_residual; }
+    /*!
+     * \brief Current absolute tolerance
+     *
+     * \return The absolute tolerance
+     */
     real_type get_tolerance() const { return m_tolerance; }
+    /*!
+     * \brief Current relaxation parameter
+     *
+     * \return The relaxation parameter \f$ \lambda \f$
+     */
     real_type get_relaxation() const { return m_relaxation; }
 
     // ========================================================================
@@ -358,6 +474,18 @@ namespace Utils
     // METODO PRINCIPALE DI RISOLUZIONE
     // ========================================================================
 
+    /*!
+     * \brief Solve the nonlinear system
+     *
+     * At each iteration one equation is selected and \c x is updated by the Kaczmarz step.
+     * The iteration stops when the residual norm is below the absolute tolerance or below the relative tolerance
+     * times the initial residual norm, when the iteration or function evaluation limits are reached, when the average
+     * reduction rate shows insufficient progress, or when the system raises an error.
+     *
+     * \param system The nonlinear system
+     * \param x Initial guess on input, final approximation on output
+     * \return true if the method converged
+     */
     bool solve( NonlinearSystem & system, Vector & x )
     {
       integer n = system.num_equations();
@@ -546,6 +674,18 @@ namespace Utils
     // VARIANTE BLOCK KACZMARZ
     // ========================================================================
 
+    /*!
+     * \brief Solve the nonlinear system with the block Kaczmarz variant
+     *
+     * At each iteration a block of equations is selected and the Kaczmarz step is applied
+     * to each equation of the block, using the Jacobian evaluated at the current point and the residuals
+     * evaluated at the beginning of the iteration. The line search is not used.
+     *
+     * \param system The nonlinear system
+     * \param x Initial guess on input, final approximation on output
+     * \param block_size Number of equations in the block (must be in \f$ [1, n] \f$)
+     * \return true if the method converged
+     */
     bool solve_block( NonlinearSystem & system, Vector & x, integer block_size = 5 )
     {
       integer n = system.num_equations();

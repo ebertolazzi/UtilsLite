@@ -36,11 +36,17 @@ namespace Utils
   // ===========================================================================
   // Common dense types — zero-copy via Eigen::Ref / Map
   // ===========================================================================
+  //! Dynamic-size column vector of `Real`.
   template <typename Real> using Vector         = Eigen::Matrix<Real, Eigen::Dynamic, 1>;
+  //! Dynamic-size dense matrix of `Real`.
   template <typename Real> using Matrix         = Eigen::Matrix<Real, Eigen::Dynamic, Eigen::Dynamic>;
+  //! Non-owning read-only view of a vector.
   template <typename Real> using ConstVectorRef = Eigen::Ref<Vector<Real> const>;
+  //! Non-owning writable view of a vector.
   template <typename Real> using VectorRef      = Eigen::Ref<Vector<Real>>;
+  //! Non-owning read-only view of a matrix.
   template <typename Real> using ConstMatrixRef = Eigen::Ref<Matrix<Real> const>;
+  //! Non-owning writable view of a matrix.
   template <typename Real> using MatrixRef      = Eigen::Ref<Matrix<Real>>;
 
   // ===========================================================================
@@ -53,15 +59,49 @@ namespace Utils
     { p.hessian( x, H ) } -> std::convertible_to<bool>;
   };
 
+  /*!
+   * Problem adapter that stores three callables (objective, gradient, Hessian)
+   * and exposes them through the `objective`/`gradient`/`hessian` interface
+   * required by the concept `ProblemFor`.
+   *
+   * \tparam Real Scalar type.
+   * \tparam Obj  Callable `bool(ConstVectorRef<Real>, Real &)`.
+   * \tparam Grad Callable `bool(ConstVectorRef<Real>, VectorRef<Real>)`.
+   * \tparam Hess Callable `bool(ConstVectorRef<Real>, MatrixRef<Real>)`.
+   */
   template <typename Real, typename Obj, typename Grad, typename Hess> class CallableProblem
   {
   public:
+    /*!
+     * Store the objective, gradient and Hessian callables.
+     * \param obj  Objective callable.
+     * \param grad Gradient callable.
+     * \param hess Hessian callable.
+     */
     CallableProblem( Obj obj, Grad grad, Hess hess )
       : m_obj( std::move( obj ) ), m_grad( std::move( grad ) ), m_hess( std::move( hess ) )
     {
     }
+    /*!
+     * Evaluate the objective.
+     * \param x Evaluation point.
+     * \param f Output objective value.
+     * \return The success flag returned by the objective callable.
+     */
     bool objective( ConstVectorRef<Real> x, Real & f ) { return m_obj( x, f ); }
+    /*!
+     * Evaluate the gradient.
+     * \param x Evaluation point.
+     * \param g Output gradient.
+     * \return The success flag returned by the gradient callable.
+     */
     bool gradient( ConstVectorRef<Real> x, VectorRef<Real> g ) { return m_grad( x, g ); }
+    /*!
+     * Evaluate the Hessian.
+     * \param x Evaluation point.
+     * \param H Output Hessian matrix.
+     * \return The success flag returned by the Hessian callable.
+     */
     bool hessian( ConstVectorRef<Real> x, MatrixRef<Real> H ) { return m_hess( x, H ); }
 
   private:
@@ -70,6 +110,23 @@ namespace Utils
     Hess m_hess;
   };
 
+  /*!
+   * Build a CallableProblem from three callables.
+   *
+   * The objective may be `bool(x, f&)` or `Real(x)` (in the latter case success
+   * means the value is finite). The gradient and the Hessian may be
+   * `bool(x, out)` or `void(x, out)` (in the latter case success means all
+   * the entries are finite). Other signatures are rejected at compile time.
+   *
+   * \tparam Real Scalar type.
+   * \tparam Obj  Objective callable type.
+   * \tparam Grad Gradient callable type.
+   * \tparam Hess Hessian callable type.
+   * \param obj  Objective callable.
+   * \param grad Gradient callable.
+   * \param hess Hessian callable.
+   * \return A CallableProblem wrapping the three callables.
+   */
   template <typename Real = double, typename Obj, typename Grad, typename Hess>
   auto make_problem( Obj && obj, Grad && grad, Hess && hess )
   {
@@ -147,11 +204,12 @@ namespace Utils
       Real                         alpha )
     { s = ( x + alpha * d ).cwiseMax( l ).cwiseMin( u ) - x; }
 
+    //! Summary of the step lengths at which a ray `x + t*d` hits the box bounds.
     template <typename Real> struct Breakpoints
     {
-      Eigen::Index count = 0;
-      Real         min   = Real( 0 );
-      Real         max   = Real( 0 );
+      Eigen::Index count = 0;        //!< number of components with `d[i] != 0`
+      Real         min   = Real( 0 );  //!< smallest breakpoint step length
+      Real         max   = Real( 0 );  //!< largest breakpoint step length
     };
 
     template <typename Real> [[nodiscard]] inline Breakpoints<Real> breakpoints(

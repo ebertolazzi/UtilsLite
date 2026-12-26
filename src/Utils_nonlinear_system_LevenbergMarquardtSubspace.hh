@@ -46,21 +46,43 @@
 namespace Utils
 {
 
+  /*!
+   * \brief Incremental (block) Levenberg-Marquardt solver for systems of nonlinear equations
+   *
+   * At each iteration a block of equations is selected (see SelectionStrategy) and a regularized
+   * Levenberg-Marquardt step is computed on the corresponding rows of the Jacobian:
+   * the damping parameter \f$ \lambda \f$ is adapted from the ratio between actual and predicted reduction,
+   * and an Armijo line search on the step length can be enabled. The best point found is restored at the end.
+   * The system is described by a NonlinearSystem.
+   */
   class IncrementalLevenbergMarquardt
   {
   public:
+    //! Integer (index) type
     using integer      = Eigen::Index;
+    //! Real number type
     using real_type    = double;
+    //! Dense vector type
     using Vector       = Eigen::Matrix<real_type, Eigen::Dynamic, 1>;
+    //! Dense matrix type
     using Matrix       = Eigen::Matrix<real_type, Eigen::Dynamic, Eigen::Dynamic>;
+    //! Sparse matrix type
     using SparseMatrix = Eigen::SparseMatrix<real_type>;
 
+    /*!
+     * \brief Strategy used to select the block of equations used at each iteration
+     */
     enum SelectionStrategy
     {
+      //! Blocks of equations are selected cyclically
       CYCLIC,           // Selezione ciclica dei blocchi
+      //! Equations are selected at random with uniform probability
       RANDOM_UNIFORM,   // Selezione casuale uniforme
+      //! Equations are selected at random with probability proportional to the squared residual
       RANDOM_WEIGHTED,  // Selezione casuale pesata per residuo
+      //! The equations with the largest absolute residual are selected
       GREEDY,           // Selezione del blocco con residuo massimo
+      //! Blocks are taken from a random permutation of the equations, reshuffled at each epoch
       RANDOM_PARTITION  // Partizione casuale ad ogni epoca
     };
 
@@ -149,98 +171,193 @@ namespace Utils
     // SETTERS CON VALIDAZIONE
     // ========================================================================
 
+    /*!
+     * \brief Set the absolute tolerance on the residual norm
+     *
+     * \param tol Tolerance (must be positive)
+     */
     void set_tolerance( real_type tol )
     {
       Utils::Check( tol > 0, "Tolerance must be positive" );
       m_tolerance = tol;
     }
 
+    /*!
+     * \brief Set the tolerance on the residual norm relative to the initial one
+     *
+     * \param tol Relative tolerance (must be positive)
+     */
     void set_relative_tolerance( real_type tol )
     {
       Utils::Check( tol > 0, "Relative tolerance must be positive" );
       m_relative_tolerance = tol;
     }
 
+    /*!
+     * \brief Set the maximum number of iterations
+     *
+     * \param max_iter Maximum number of iterations (must be positive)
+     */
     void set_max_iterations( integer max_iter )
     {
       Utils::Check( max_iter > 0, "Max iterations must be positive" );
       m_max_iterations = max_iter;
     }
 
+    /*!
+     * \brief Set the maximum number of function evaluations
+     *
+     * \param max_feval Maximum number of function evaluations (must be positive)
+     */
     void set_max_function_evals( integer max_feval )
     {
       Utils::Check( max_feval > 0, "Max function evaluations must be positive" );
       m_max_function_evals = max_feval;
     }
 
+    /*!
+     * \brief Set the (initial) Levenberg-Marquardt damping parameter \f$ \lambda \f$
+     *
+     * \param lambda Damping parameter (must be non-negative)
+     */
     void set_lambda( real_type lambda )
     {
       Utils::Check( lambda >= 0, "Lambda must be non-negative" );
       m_lambda = lambda;
     }
 
+    /*!
+     * \brief Set the factor used to increase or decrease \f$ \lambda \f$
+     *
+     * \param factor Adaptation factor (must be greater than 1)
+     */
     void set_lambda_factor( real_type factor )
     {
       Utils::Check( factor > 1, "Lambda factor must be > 1" );
       m_lambda_factor = factor;
     }
 
+    /*!
+     * \brief Set the lower bound for \f$ \lambda \f$
+     *
+     * \param min_val Minimum value (must be non-negative)
+     */
     void set_lambda_min( real_type min_val )
     {
       Utils::Check( min_val >= 0, "Lambda min must be non-negative" );
       m_lambda_min = min_val;
     }
 
+    /*!
+     * \brief Set the upper bound for \f$ \lambda \f$
+     *
+     * \param max_val Maximum value (must be positive)
+     */
     void set_lambda_max( real_type max_val )
     {
       Utils::Check( max_val > 0, "Lambda max must be positive" );
       m_lambda_max = max_val;
     }
 
+    /*!
+     * \brief Set the threshold on the reduction ratio above which the reduction is considered good
+     *
+     * \param good Threshold, must be in \f$ (0, 1) \f$
+     */
     void set_good_reduction( real_type good )
     {
       Utils::Check( good > 0 && good < 1, "Good reduction must be in (0,1)" );
       m_good_reduction = good;
     }
 
+    /*!
+     * \brief Set the threshold on the reduction ratio below which the reduction is considered bad
+     *
+     * \param bad Threshold, must be in \f$ (0, 1) \f$
+     */
     void set_bad_reduction( real_type bad )
     {
       Utils::Check( bad > 0 && bad < 1, "Bad reduction must be in (0,1)" );
       m_bad_reduction = bad;
     }
 
+    /*!
+     * \brief Set the block selection strategy
+     *
+     * \param s Selection strategy
+     */
     void set_strategy( SelectionStrategy s ) { m_strategy = s; }
 
+    /*!
+     * \brief Set the number of equations in each block
+     *
+     * \param size Block size (must be positive)
+     */
     void set_block_size( integer size )
     {
       Utils::Check( size > 0, "Block size must be positive" );
       m_block_size = size;
     }
 
+    /*!
+     * \brief Enable or disable the automatic adaptation of \f$ \lambda \f$
+     *
+     * \param adaptive true to adapt \f$ \lambda \f$
+     */
     void set_adaptive_lambda( bool adaptive ) { m_adaptive_lambda = adaptive; }
 
+    /*!
+     * \brief Enable or disable the Armijo line search on the step length
+     *
+     * \param use true to enable the line search
+     */
     void set_use_line_search( bool use ) { m_use_line_search = use; }
 
+    /*!
+     * \brief Set the step reduction factor of the line search
+     *
+     * \param beta Reduction factor, must be in \f$ (0, 1) \f$
+     */
     void set_line_search_beta( real_type beta )
     {
       Utils::Check( beta > 0 && beta < 1, "Beta must be in (0,1)" );
       m_line_search_beta = beta;
     }
 
+    /*!
+     * \brief Set the sufficient decrease constant (Armijo condition) of the line search
+     *
+     * \param c1 Constant, must be in \f$ (0, 0.5) \f$
+     */
     void set_line_search_c1( real_type c1 )
     {
       Utils::Check( c1 > 0 && c1 < 0.5, "c1 must be in (0,0.5)" );
       m_line_search_c1 = c1;
     }
 
+    /*!
+     * \brief Seed the random number generator used by the random selection strategies
+     *
+     * \param seed Seed value
+     */
     void set_random_seed( unsigned seed ) { m_random_engine.seed( seed ); }
 
+    /*!
+     * \brief Set the verbosity level
+     *
+     * \param level 0 = silent, 1 = summary, 2 = detailed, 3 = debug
+     */
     void set_verbose_level( integer level )
     {
       Utils::Check( level >= 0 && level <= 3, "Verbose level must be 0, 1, 2, or 3" );
       m_verbose_level = level;
     }
 
+    /*!
+     * \brief Set the print frequency
+     *
+     * \param freq Print every \c freq iterations (must be positive)
+     */
     void set_print_frequency( integer freq )
     {
       Utils::Check( freq > 0, "Print frequency must be positive" );
@@ -251,17 +368,77 @@ namespace Utils
     // GETTERS
     // ========================================================================
 
+    /*!
+     * \brief Number of iterations of the last solve
+     *
+     * \return Number of iterations
+     */
     integer           get_num_iterations() const { return m_num_iterations; }
+    /*!
+     * \brief Number of function evaluations of the last solve
+     *
+     * \return Number of function evaluations
+     */
     integer           get_num_function_evals() const { return m_num_function_evals; }
+    /*!
+     * \brief Number of Jacobian evaluations of the last solve
+     *
+     * \return Number of Jacobian evaluations
+     */
     integer           get_num_jacobian_evals() const { return m_num_jacobian_evals; }
+    /*!
+     * \brief Number of line searches performed in the last solve
+     *
+     * \return Number of line searches
+     */
     integer           get_num_line_searches() const { return m_num_line_searches; }
+    /*!
+     * \brief Number of updates of \f$ \lambda \f$ in the last solve
+     *
+     * \return Number of updates of \f$ \lambda \f$
+     */
     integer           get_num_lambda_updates() const { return m_num_lambda_updates; }
+    /*!
+     * \brief Check if the last solve converged
+     *
+     * \return true if the last solve converged
+     */
     bool              has_converged() const { return m_converged; }
+    /*!
+     * \brief Residual norm at the end of the last solve
+     *
+     * \return Euclidean norm of the final residual
+     */
     real_type         get_final_residual() const { return m_final_residual; }
+    /*!
+     * \brief Residual norm at the start of the last solve
+     *
+     * \return Euclidean norm of the initial residual
+     */
     real_type         get_initial_residual() const { return m_initial_residual; }
+    /*!
+     * \brief Current damping parameter
+     *
+     * \return The value of \f$ \lambda \f$
+     */
     real_type         get_lambda() const { return m_lambda; }
+    /*!
+     * \brief Current absolute tolerance
+     *
+     * \return The absolute tolerance
+     */
     real_type         get_tolerance() const { return m_tolerance; }
+    /*!
+     * \brief Current block size
+     *
+     * \return Number of equations per block
+     */
     integer           get_block_size() const { return m_block_size; }
+    /*!
+     * \brief Current block selection strategy
+     *
+     * \return The selection strategy
+     */
     SelectionStrategy get_strategy() const { return m_strategy; }
 
     // ========================================================================
@@ -615,6 +792,18 @@ namespace Utils
     // METODO PRINCIPALE DI RISOLUZIONE - VERSIONE MIGLIORATA
     // ========================================================================
 
+    /*!
+     * \brief Solve the nonlinear system
+     *
+     * Iterates incremental Levenberg-Marquardt steps on blocks of equations until the residual norm is below
+     * the absolute tolerance or below the relative tolerance times the initial residual norm, or until the iteration
+     * or function evaluation limits are reached or progress stalls. If convergence is not reached the best point found is
+     * restored in \c x.
+     *
+     * \param system The nonlinear system
+     * \param x Initial guess on input, final approximation on output
+     * \return true if the method converged
+     */
     bool solve( NonlinearSystem & system, Vector & x )
     {
       integer m = system.num_equations();

@@ -88,6 +88,16 @@ FetchContent_MakeAvailable(UtilsLite)
 target_link_libraries(my_target PRIVATE utils::UtilsLite_Static)
 ```
 
+## DOCUMENTATION
+
+The documentation is built with Doxygen, doxysphinx and Sphinx from the
+conda environment `doxygen-doc` (see `doc_generate/README-DOC.md`):
+
+```sh
+rake doc           # site in doc_generate/build/html
+rake doc_install   # build it and copy it into docs/ (published site)
+```
+
 ## MAINTAINER NOTES
 
 To regenerate the vendored third-party headers:

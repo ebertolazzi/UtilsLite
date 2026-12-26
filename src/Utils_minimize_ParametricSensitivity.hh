@@ -93,8 +93,11 @@ namespace Utils
   template <typename Scalar = double> class ParametricSensitivity
   {
   public:
+//! Dense column vector type.
 using Vector       = ::Eigen::Matrix<Scalar, Eigen::Dynamic, 1>;
+  //! Dense matrix type.
   using Matrix       = ::Eigen::Matrix<Scalar, Eigen::Dynamic, Eigen::Dynamic>;
+    //! Index type.
     using Index  = Eigen::Index;
 
     /**
@@ -121,18 +124,28 @@ using Vector       = ::Eigen::Matrix<Scalar, Eigen::Dynamic, 1>;
     /** \brief Active-set classification for box constraints. */
     struct ActiveSet
     {
+      //! Indices of the variables active at their lower bound.
       std::vector<std::size_t> lower_active;
+      //! Indices of the variables active at their upper bound.
       std::vector<std::size_t> upper_active;
+      //! Indices of the free (non active) variables.
       std::vector<std::size_t> free;
 
+      //! Check if variable \c i is active at the lower or at the upper bound.
+      //! \param i Index of the variable.
+      //! \return true if \c i is in lower_active or in upper_active.
       [[nodiscard]] bool is_active( std::size_t i ) const
       {
         return std::find( lower_active.begin(), lower_active.end(), i ) != lower_active.end() ||
                std::find( upper_active.begin(), upper_active.end(), i ) != upper_active.end();
       }
 
+      //! Number of free variables.
+      //! \return Size of \c free.
       [[nodiscard]] std::size_t n_free() const { return free.size(); }
 
+      //! Number of active variables (lower plus upper bound).
+      //! \return Sum of the sizes of lower_active and upper_active.
       [[nodiscard]] std::size_t n_active() const
       {
         return lower_active.size() + upper_active.size();
@@ -401,24 +414,45 @@ using Vector       = ::Eigen::Matrix<Scalar, Eigen::Dynamic, 1>;
     }
 
   public:
+    //! Construct the sensitivity analyzer.
+    //! \param opts Analyzer options.
     explicit ParametricSensitivity( Options opts = {} )
       : m_opts( std::move( opts ) )
     {}
 
+    //! Constant access to the options.
+    //! \return Reference to the options.
     [[nodiscard]] Options const & options() const { return m_opts; }
+    //! Mutable access to the options.
+    //! \return Reference to the options.
     Options & options() { return m_opts; }
 
+    //! Sensitivity matrix \f$ dx/dp \f$ computed by the last analysis (size nx-by-np, zero rows for active variables).
+    //! \return Reference to the sensitivity matrix.
     [[nodiscard]] Matrix const & sensitivity() const { return m_sensitivity; }
+    //! Active-set classification used by the last analysis.
+    //! \return Reference to the active set.
     [[nodiscard]] ActiveSet const & active_set() const { return m_active_set; }
+    //! Condition number of the reduced Hessian (free variables) from the last analysis.
+    //! It is 0 when all variables are active, infinity if the reduced Hessian is numerically singular and NaN if its eigenvalues could not be computed.
+    //! \return The condition number.
     [[nodiscard]] Scalar condition_number() const { return m_condition_number; }
+    //! Status of the last analysis.
+    //! \return true if the last analysis was successful.
     [[nodiscard]] bool success() const { return m_success; }
+    //! Description of the failure of the last analysis.
+    //! \return Error message, empty if the last analysis was successful.
     [[nodiscard]] std::string const & error_message() const { return m_error_message; }
 
+    //! Frobenius norm of the sensitivity matrix.
+    //! \return The norm, 0 if the sensitivity matrix is empty.
     [[nodiscard]] Scalar sensitivity_norm() const
     {
       return m_sensitivity.size() > 0 ? m_sensitivity.norm() : Scalar( 0 );
     }
 
+    //! Largest absolute entry of the sensitivity matrix.
+    //! \return The largest \f$ |dx_i/dp_j| \f$, 0 if the sensitivity matrix is empty.
     [[nodiscard]] Scalar max_sensitivity() const
     {
       return m_sensitivity.size() > 0
@@ -566,6 +600,10 @@ using Vector       = ::Eigen::Matrix<Scalar, Eigen::Dynamic, 1>;
      * \f[
      *   x^\star(p+\delta p) \approx x^\star(p) + S\,\delta p.
      * \f]
+     *
+     * \param x_opt   Optimum \f$x^\star(p)\f$ at the nominal parameters.
+     * \param delta_p Parameter perturbation \f$\delta p\f$.
+     * \return Predicted optimum \f$x^\star + S\,\delta p\f$, with \f$S\f$ the last computed sensitivity matrix.
      */
     [[nodiscard]] Vector predict_new_optimum(
       Vector const & x_opt,

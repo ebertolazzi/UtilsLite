@@ -20,7 +20,7 @@
 bin
 build
 cmake-build-debug
-doxygen/docs
+doxygen/
 lib
 lib3rd
 line_search_results.csv

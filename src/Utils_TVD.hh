@@ -115,7 +115,8 @@ namespace Utils
      * 3. When conditions violated, output constant segment
      * 4. Repeat until entire signal processed
      *
-     * \complexity O(N) time, O(1) additional space
+     * \par Complexity
+     * O(N) time, O(1) additional space
      */
     static void denoise( Integer N, Real const y[], Integer incy, Real lambda, Real x[], Integer incx )
     {

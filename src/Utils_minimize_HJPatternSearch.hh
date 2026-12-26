@@ -18,7 +18,7 @@
 \*--------------------------------------------------------------------------*/
 
 /**
- * \file Utils_HJPatternSearch.hh
+ * \file Utils_minimize_HJPatternSearch.hh
  * \brief Header-only implementation of Hooke-Jeeves Pattern Search algorithm
  *
  * \details This file provides a modern C++ implementation of the Hooke-Jeeves
@@ -134,10 +134,15 @@ namespace Utils
   template <typename Real> class HJPatternSearch
   {
   public:
+    //! Dense column vector type.
     using Vector         = Eigen::Matrix<Real, Eigen::Dynamic, 1>;
+    //! Eigen map over a mutable vector.
     using MapVector      = Eigen::Map<Vector>;
+    //! Eigen map over a constant vector.
     using ConstMapVector = Eigen::Map<const Vector>;
+    //! Integer type.
     using integer        = int;
+    //! Objective function type: it receives a pointer to the array of variables and returns the function value.
     using Function       = std::function<Real( const Real[] )>;
 
   private:

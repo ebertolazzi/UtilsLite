@@ -65,10 +65,15 @@ namespace Utils
   template <typename Scalar = double> class SQP_minimizer
   {
   public:
+    //! Integer (index) type.
     using integer      = Eigen::Index;
+    //! Dense column vector type.
     using Vector       = Eigen::Matrix<Scalar, Eigen::Dynamic, 1>;
+    //! Dense integer vector type.
     using VectorI      = Eigen::Matrix<integer, Eigen::Dynamic, 1>;
+    //! Sparse matrix type (used for the Hessian).
     using SparseMatrix = Eigen::SparseMatrix<Scalar>;
+    //! Box constraint handler type.
     using BOX          = BoxConstraintHandler<Scalar>;
 
     /**
@@ -92,6 +97,9 @@ namespace Utils
       FAILED             = 5   ///< Generic failure
     };
 
+    //! Convert a status to a string.
+    //! \param s Status value.
+    //! \return Name of the status.
     static std::string to_string( Status s )
     {
       switch ( s )
@@ -113,32 +121,51 @@ namespace Utils
     struct Options
     {
       // Convergence tolerances
+      //! Maximum number of iterations.
       integer max_iter  = 500;
+      //! Tolerance on the projected gradient (infinity norm).
       Scalar  g_tol     = 1e-8;
+      //! Tolerance on the function change.
       Scalar  f_tol     = 1e-10;
+      //! Tolerance on the step norm (infinity norm).
       Scalar  x_tol     = 1e-18;
+      //! Tolerance on the KKT error.
       Scalar  kkt_tol   = 1e-6;
+      //! Maximum angle in degrees between the QP direction and the steepest descent direction; above it the projected gradient is tried.
       Scalar  max_angle = 89.0;
 
       // Line search parameters
+      //! Initial step length of the line search.
       Scalar  alpha_init      = 1.0;
+      //! Minimum step length of the line search.
       Scalar  alpha_min       = 1e-10;
+      //! Step length reduction factor of the line search.
       Scalar  rho             = 0.5;
+      //! Armijo (sufficient decrease) constant.
       Scalar  c1              = 1e-4;
+      //! Curvature (Wolfe) constant.
       Scalar  c2              = 0.9;
+      //! Maximum number of line search iterations.
       integer max_line_search = 30;
 
       // Regularization parameters
+      //! Initial value of the regularization parameter \f$ \lambda \f$.
       Scalar lambda_init            = 1e-6;
+      //! Minimum value of \f$ \lambda \f$.
       Scalar lambda_min             = 1e-10;
+      //! Maximum value of \f$ \lambda \f$.
       Scalar lambda_max             = 1e8;
+      //! Factor used to increase \f$ \lambda \f$ on failure.
       Scalar lambda_increase_factor = 10.0;
+      //! Factor used to decrease \f$ \lambda \f$ on success.
       Scalar lambda_decrease_factor = 0.5;
 
       // Active set parameters
+      //! Tolerance used to identify the active bounds.
       Scalar active_tol = 1e-8;
 
       // Verbosity level
+      //! Verbosity level.
       integer verbosity = 1;
     };
 
@@ -711,54 +738,71 @@ namespace Utils
     }
 
     /// @brief Get optimization status
+    /// @return Final status.
     Status status() const { return m_status; }
 
     /// @brief Get number of iterations performed
+    /// @return Iteration count.
     integer iterations() const { return m_iterations; }
 
     /// @brief Get number of function evaluations
+    /// @return Function evaluation count.
     integer function_evals() const { return m_function_evals; }
 
     /// @brief Get number of Hessian evaluations
+    /// @return Hessian evaluation count.
     integer hessian_evals() const { return m_hessian_evals; }
 
     /// @brief Get number of QP subproblems solved
+    /// @return QP solve count.
     integer qp_solves() const { return m_qp_solves; }
 
     /// @brief Get number of line searches performed
+    /// @return Line search count.
     integer line_searches() const { return m_line_searches; }
 
     /// @brief Get final objective function value
+    /// @return Final function value.
     Scalar final_f() const { return m_final_f; }
 
     /// @brief Get initial objective function value
+    /// @return Initial function value.
     Scalar initial_f() const { return m_initial_f; }
 
     /// @brief Get final gradient norm
+    /// @return Projected gradient infinity norm at the end of the run.
     Scalar final_grad_norm() const { return m_final_grad_norm; }
 
     /// @brief Get final KKT norm
+    /// @return Total KKT error at the end of the run.
     Scalar final_kkt_norm() const { return m_final_kkt_norm; }
 
     /// @brief Get final solution
+    /// @return Reference to the solution vector.
     Vector const & solution() const { return m_solution; }
 
     /// @brief Get Lagrange multipliers
+    /// @return Reference to the multipliers (lower-bound multipliers first, then upper-bound ones).
     Vector const & multipliers() const { return m_multipliers; }
 
     /// @brief Get number of active constraints
+    /// @return Number of active bound constraints.
     integer active_constraints() const { return m_active_constraints; }
 
     /// @brief Get method used
+    /// @return Name of the method.
     std::string const & method_used() const { return m_method_used; }
 
     /// @brief Get best solution found
+    /// @return Reference to the best point found.
     Vector const & best_solution() const { return m_best_x; }
 
     /// @brief Get current options
+    /// @return Reference to the options.
     Options const & options() const { return m_opts; }
 
     /// @brief Set new options
+    /// @param opts New options.
     void set_options( Options const & opts ) { m_opts = opts; }
   };
 

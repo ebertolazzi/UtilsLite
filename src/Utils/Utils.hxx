@@ -285,7 +285,7 @@ namespace Utils
    *
    * @throws Utils::Runtime_Error Always throws with the provided message and location.
    *
-   * @example
+   * @par Example
    * @code
    * if (data.empty()) {
    *   Error("Data container is empty");
@@ -308,7 +308,7 @@ namespace Utils
    *
    * @throws Utils::Runtime_Error If the condition is false.
    *
-   * @example
+   * @par Example
    * @code
    * Assert(ptr != nullptr, "Pointer must not be null");
    * Assert(value > 0, "Value must be positive");
@@ -335,7 +335,7 @@ namespace Utils
    *
    * @throws Utils::Runtime_Error If the condition is false.
    *
-   * @example
+   * @par Example
    * @code
    * Check(index >= 0, "Index must be non-negative");
    * Check(ptr != nullptr, "Pointer must not be null");
@@ -358,7 +358,7 @@ namespace Utils
    * @param loc The source location where the warning was triggered.
    *            Defaults to the caller's location.
    *
-   * @example
+   * @par Example
    * @code
    * Warning(config.is_valid(), "Configuration has invalid parameters");
    * Warning(file_exists, "File not found, continuing anyway");
@@ -419,7 +419,7 @@ namespace Utils
    *
    * @throws Utils::Runtime_Error Always throws with the formatted message and location.
    *
-   * @example
+   * @par Example
    * @code
    * int id = 42;
    * std::string name = "item";
@@ -446,7 +446,7 @@ namespace Utils
    *
    * @throws Utils::Runtime_Error If the condition is false.
    *
-   * @example
+   * @par Example
    * @code
    * Check(value > 0, "Value {} must be positive", value);
    * Check(index < size, "Index {} out of bounds (size={})", index, size);
@@ -478,7 +478,7 @@ namespace Utils
    *
    * @see Check
    *
-   * @example
+   * @par Example
    * @code
    * Assert(ptr != nullptr, "Pointer {} is null", ptr_name);
    * Assert(value > 0, "Invalid value: {}", value);
@@ -506,7 +506,7 @@ namespace Utils
    * @param f The format string with source location.
    * @param args The arguments to format into the warning message.
    *
-   * @example
+   * @par Example
    * @code
    * Warning(retry_count == 0, "Retry attempt {} of {}", retry_count, max_retries);
    * Warning(config.is_valid(), "Invalid configuration: {}", config.error_message());
@@ -542,7 +542,7 @@ namespace Utils
  * @see Assert
  * @see NDEBUG
  *
- * @example
+ * @par Example
  * @code
  * // This will only be checked in debug builds
  * Debug(vector.size() > 0, "Vector is empty after operation");

@@ -102,23 +102,38 @@ namespace Utils
   // LBFGSMinimizer: high-level optimizer with line-search and box constraints
   // ---------------------------------------------------------------------------
 
+  //! Limited-memory BFGS minimizer with line search and optional box constraints.
+  //! \tparam Scalar Floating point type of the problem data.
   template <typename Scalar = double> class LBFGS_minimizer
   {
   public:
+    //! Integer (index) type.
     using integer  = Eigen::Index;
+    //! Dense column vector type.
     using Vector   = Eigen::Matrix<Scalar, Eigen::Dynamic, 1>;
+    //! Objective callback: given \f$x\f$ returns \f$f(x)\f$ and, if the pointer is not null, stores the gradient in the second argument.
     using Callback = std::function<Scalar( Vector const &, Vector * )>;
+    //! L-BFGS two-loop recursion object (curvature pairs storage).
     using LBFGS    = Utils::LBFGS<Scalar>;
+    //! Box constraint handler type.
     using BOX      = BoxConstraintHandler<Scalar>;
 
+    //! Termination status of the minimization.
     enum class Status
     {
+      //! Converged (gradient or stagnation criteria satisfied).
       CONVERGED          = 0,
+      //! Maximum number of iterations reached.
       MAX_ITERATIONS     = 1,
+      //! The line search (and the fallback steps) failed.
       LINE_SEARCH_FAILED = 2,
+      //! Failure (e.g. no valid search direction) or not yet run.
       FAILED             = 3
     };
 
+    //! Convert a status to a short string.
+    //! \param status Status value.
+    //! \return Name of the status.
     static string to_string( Status status )
     {
       switch ( status )
@@ -131,20 +146,31 @@ namespace Utils
       }
     }
 
+    //! Options of the L-BFGS minimizer.
     struct Options
     {
+      //! Maximum number of iterations.
       integer max_iter   = 500;
+      //! The L-BFGS memory is cleared every \c iter_reset iterations.
       integer iter_reset = 200;  // FIXED: Less aggressive reset (was 50)
+      //! Number of correction pairs stored (L-BFGS memory).
       integer m          = 20;
 
+      //! Tolerance on the (projected) gradient L2 norm.
       Scalar g_tol      = 1e-8;
+      //! Relative tolerance on the function change used to detect stagnation.
       Scalar f_tol      = 1e-12;  // FIXED: Tighter (was 1e-10)
+      //! Relative tolerance on the step length used to detect stagnation.
       Scalar x_tol      = 1e-20;  // FIXED: Tighter (was 1e-18)
+      //! Looser gradient tolerance accepted together with consecutive stagnating steps.
       Scalar g_tol_weak = 1e-6;   // FIXED: Much tighter (was 1e-4)
 
+      //! Maximum step length of the line search.
       Scalar step_max        = 10;
+      //! Initial step bound used by the fallback steps.
       Scalar very_small_step = 1e-10;  // FIXED: Smaller (was 1e-8)
 
+      //! Verbosity level: 0 quiet, 1 outer statistics, 2 inner progress, 3 detailed.
       integer verbosity_level = 1;  // 0: quiet, 1: outer stats, 2: inner progress, 3: detailed
     };
 
@@ -473,6 +499,8 @@ namespace Utils
     }
 
   public:
+    //! Construct the minimizer.
+    //! \param opts Minimizer options.
     LBFGS_minimizer( Options opts = Options() )
       : m_options( opts )
       , m_LBFGS( opts.m )
@@ -485,14 +513,32 @@ namespace Utils
     }
 
     // Accessor methods
+    //! Solution computed by the last run.
+    //! \return Reference to the last point.
     Vector const & solution() const { return m_x; }
+    //! Termination status of the last run.
+    //! \return Final status.
     Status         status() const { return m_status; }
+    //! Number of iterations of the last run.
+    //! \return Iteration count.
     integer        total_iterations() const { return m_total_iterations; }
+    //! Number of function evaluations of the last run.
+    //! \return Evaluation count.
     integer        total_evaluations() const { return m_function_evaluations; }
+    //! Gradient norm at the end of the last run.
+    //! \return Final (projected) gradient L2 norm.
     Scalar         final_gradient_norm() const { return m_final_gradient_norm; }
+    //! Function value at the end of the last run.
+    //! \return Final function value.
     Scalar         final_function_value() const { return m_final_function_value; }
+    //! Function value at the starting point (after projection on the box).
+    //! \return Initial function value.
     Scalar         initial_function_value() const { return m_initial_function_value; }
 
+    //! Set the box constraints from raw arrays.
+    //! \param n     Number of variables.
+    //! \param lower Array of \c n lower bounds.
+    //! \param upper Array of \c n upper bounds.
     void set_bounds( integer n, Scalar const lower[], Scalar const upper[] )
     {
       Vector lower_vec = Eigen::Map<const Vector>( lower, n );
@@ -500,8 +546,12 @@ namespace Utils
       m_box_handler.set_bounds( lower_vec, upper_vec );
     }
 
+    //! Set the box constraints.
+    //! \param lower Vector of lower bounds.
+    //! \param upper Vector of upper bounds.
     void set_bounds( Vector const & lower, Vector const & upper ) { m_box_handler.set_bounds( lower, upper ); }
 
+    //! Clear the stored L-BFGS correction pairs.
     void reset_memory()
     {
       if ( m_options.verbosity_level >= 2 ) fmt::print( "[LBFGS] Periodic memory reset\n" );
@@ -509,6 +559,12 @@ namespace Utils
       m_iter_since_reset = 0;
     }
 
+    //! Minimize the objective starting from \c x0.
+    //! The result is available through solution() and the other accessors.
+    //! \tparam Linesearch Line search functor type.
+    //! \param x0         Starting point (projected on the box before the first evaluation).
+    //! \param callback   Objective function and gradient.
+    //! \param linesearch Line search used to compute the step along the search direction.
     template <typename Linesearch> void minimize(
       Vector const &     x0,
       Callback const &   callback,

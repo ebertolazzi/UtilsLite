@@ -435,10 +435,15 @@
 namespace Utils::Minimize_BBOX_Newton_details
 {
 
+  //! Dynamic-size column vector of `Real`.
   template <typename Real> using Vector         = Utils::Vector<Real>;
+  //! Dynamic-size dense matrix of `Real`.
   template <typename Real> using Matrix         = Utils::Matrix<Real>;
+  //! Non-owning read-only view of a vector.
   template <typename Real> using ConstVectorRef = Utils::ConstVectorRef<Real>;
+  //! Non-owning writable view of a vector.
   template <typename Real> using VectorRef      = Utils::VectorRef<Real>;
+  //! Non-owning writable view of a matrix.
   template <typename Real> using MatrixRef      = Utils::MatrixRef<Real>;
 
   /**
@@ -467,13 +472,37 @@ namespace Utils::Minimize_BBOX_Newton_details
   template <typename Real, typename Obj, typename Grad, typename Hess> class CallableProblem
   {
   public:
+    /**
+     * @brief Store the objective, gradient and Hessian callables.
+     * @param obj  Objective callable.
+     * @param grad Gradient callable.
+     * @param hess Hessian callable.
+     */
     CallableProblem( Obj obj, Grad grad, Hess hess )
       : m_obj( std::move( obj ) ), m_grad( std::move( grad ) ), m_hess( std::move( hess ) )
     {
     }
 
+    /**
+     * @brief Evaluate the objective.
+     * @param x Evaluation point.
+     * @param f Output objective value.
+     * @return Success flag returned by the objective callable.
+     */
     bool objective( ConstVectorRef<Real> x, Real & f ) { return static_cast<bool>( m_obj( x, f ) ); }
+    /**
+     * @brief Evaluate the gradient.
+     * @param x Evaluation point.
+     * @param g Output gradient.
+     * @return Success flag returned by the gradient callable.
+     */
     bool gradient( ConstVectorRef<Real> x, VectorRef<Real> g ) { return static_cast<bool>( m_grad( x, g ) ); }
+    /**
+     * @brief Evaluate the dense Hessian.
+     * @param x Evaluation point.
+     * @param H Output Hessian matrix.
+     * @return Success flag returned by the Hessian callable.
+     */
     bool hessian( ConstVectorRef<Real> x, MatrixRef<Real> H ) { return static_cast<bool>( m_hess( x, H ) ); }
 
   private:
@@ -487,17 +516,22 @@ namespace Utils::Minimize_BBOX_Newton_details
   /** @brief Termination code returned by Minimize_BBOX_Newton::solve(). */
   enum class Status
   {
-    unknown,
-    converged,
-    max_iterations,
-    max_function_evaluations,
-    no_progress,
-    non_finite_objective,
-    non_finite_gradient,
-    non_finite_hessian,
-    eigensolver_failure
+    unknown,  //!< no status assigned yet
+    converged,  //!< first-order stopping test satisfied
+    max_iterations,  //!< iteration limit reached
+    max_function_evaluations,  //!< objective evaluation limit reached
+    no_progress,  //!< no acceptable projected Newton step found
+    non_finite_objective,  //!< objective returned a non-finite value
+    non_finite_gradient,  //!< gradient contains a non-finite value
+    non_finite_hessian,  //!< Hessian contains a non-finite value
+    eigensolver_failure  //!< linear solver (factorization) failure
   };
 
+  /**
+   * @brief Convert a termination code to a short text message.
+   * @param status Termination code.
+   * @return Static textual description of `status`.
+   */
   [[nodiscard]] constexpr std::string_view to_string( Status status ) noexcept
   {
     switch ( status )
@@ -516,11 +550,18 @@ namespace Utils::Minimize_BBOX_Newton_details
   }
 
   /**
-   * @brief Numerical and globalization parameters of the solver.
+   * @brief Wrap three callables into a problem object.
    *
-   * The defaults are tuned for dense double-precision problems and mirror the
-   * tested V3 configuration.  Several legacy fields are intentionally retained
-   * for API compatibility even when the present algorithm does not use them.
+   * Forwards to Utils::make_problem.
+   *
+   * @tparam Real Scalar type.
+   * @tparam Obj  Objective callable type.
+   * @tparam Grad Gradient callable type.
+   * @tparam Hess Hessian callable type.
+   * @param obj  Objective callable.
+   * @param grad Gradient callable.
+   * @param hess Hessian callable.
+   * @return A problem object satisfying ProblemFor.
    */
   template <typename Real = double, typename Obj, typename Grad, typename Hess>
   auto make_problem( Obj && obj, Grad && grad, Hess && hess )
@@ -531,59 +572,66 @@ namespace Utils::Minimize_BBOX_Newton_details
       std::forward<Hess>( hess ) );
   }
 
+  /**
+   * @brief Numerical and globalization parameters of the solver.
+   *
+   * The defaults are tuned for dense double-precision problems and mirror the
+   * tested V3 configuration.  Several legacy fields are intentionally retained
+   * for API compatibility even when the present algorithm does not use them.
+   */
   template <typename Real = double> struct Options
   {
-    static constexpr Real eps = std::numeric_limits<Real>::epsilon();
+    static constexpr Real eps = std::numeric_limits<Real>::epsilon();  //!< machine epsilon of `Real`
 
     // Unified convergence: projected gradient inf-norm < 1e-9
     // Keep these independent from the projection machinery.  If the same
     // tolerance is used by MinimizeNewtonCubic, the stopping test is identical
     // on an unbounded box because p(x) == g(x).
-    Real absolute_tolerance = Real( 1e-9 );
-    Real relative_tolerance = Real( 1e-9 );
+    Real absolute_tolerance = Real( 1e-9 );  //!< absolute tolerance on the projected gradient
+    Real relative_tolerance = Real( 1e-9 );  //!< relative tolerance on the projected gradient
 
     // Kept for API compatibility with the previous BBOX solver.
-    Real step_tolerance      = Real( 0 );
-    Real curvature_tolerance = Real( 0 );
+    Real step_tolerance      = Real( 0 );  //!< user step tolerance; the effective value is never below the automatic level
+    Real curvature_tolerance = Real( 0 );  //!< user curvature tolerance (0 selects the automatic level)
 
-    int max_iterations           = 400;
-    int max_function_evaluations = -1;
-    int max_sub_iterations       = 50;
+    int max_iterations           = 400;  //!< maximum number of outer iterations
+    int max_function_evaluations = -1;  //!< maximum number of objective evaluations (-1: unlimited)
+    int max_sub_iterations       = 50;  //!< cap on the backtracking iterations of a single outer iteration
     // Do not spend the whole backtracking budget before trying the Newton/Cauchy
     // rescues.  The absolute max_sub_iterations is still retained as an API cap.
-    int cubic_trials_before_rescue = 6;
+    int cubic_trials_before_rescue = 6;  //!< number of cubic trials before the Newton/Cauchy rescues are attempted
 
     // Same adaptive cubic parameters as MinimizeNewtonCubic.
-    Real hessian_lipschitz_initial = Real( 1 );
-    Real hessian_lipschitz_min     = std::sqrt( eps );  // compatibility
-    Real hessian_lipschitz_max     = Real( 1 ) / eps;   // compatibility
-    Real regularization_increase   = Real( 2 );
-    Real regularization_decrease   = Real( 1 ) / Real( 2 );
-    Real factorization_increase    = Real( 10 );
-    Real roundoff_factor           = Real( 16 );
-    Real linear_residual_factor    = Real( 128 );  // compatibility, deliberately unused
-    Real maximum_step_norm         = Real( 100 );  // compatibility, deliberately unused
+    Real hessian_lipschitz_initial = Real( 1 );  //!< initial estimate of the Hessian Lipschitz constant
+    Real hessian_lipschitz_min     = std::sqrt( eps );  //!< lower bound of the Lipschitz estimate (compatibility)
+    Real hessian_lipschitz_max     = Real( 1 ) / eps;  //!< upper bound of the Lipschitz estimate (compatibility)
+    Real regularization_increase   = Real( 2 );  //!< growth factor of the Lipschitz estimate after a rejected step
+    Real regularization_decrease   = Real( 1 ) / Real( 2 );  //!< reduction factor applied to the previous Lipschitz estimate at the start of an iteration
+    Real factorization_increase    = Real( 10 );  //!< growth factor of the Lipschitz estimate after a factorization failure
+    Real roundoff_factor           = Real( 16 );  //!< factor multiplying the machine epsilon in the round-off tolerances
+    Real linear_residual_factor    = Real( 128 );  //!< linear residual factor (compatibility, deliberately unused)
+    Real maximum_step_norm         = Real( 100 );  //!< maximum step norm (compatibility, deliberately unused)
 
-    Real gradient_acceptance_factor = Real( 2 );
-    Real decrease_factor            = Real( 2 ) / Real( 3 );
+    Real gradient_acceptance_factor = Real( 2 );  //!< factor in the gradient-based acceptance test
+    Real decrease_factor            = Real( 2 ) / Real( 3 );  //!< factor in the predicted-decrease formula of the acceptance test
 
     // TRON-inspired safeguards. They are written only through the projected
     // residual/step, so for an unbounded box they reduce to the corresponding
     // unconstrained formulas without a constrained/unconstrained branch.
-    bool enable_model_safeguard = true;
-    Real model_armijo           = Real( 1 ) / Real( 100 );
+    bool enable_model_safeguard = true;  //!< enable the TRON-inspired quadratic-model safeguard
+    Real model_armijo           = Real( 1 ) / Real( 100 );  //!< Armijo coefficient of the model safeguard
 
     // TRON-style projected Cauchy rescue.  The search is performed first on
     // the frozen quadratic model, therefore many candidate step lengths cost no
     // objective/gradient evaluations.  alpha is retained between outer iterations.
-    bool enable_gradient_rescue = true;
-    int  max_gradient_rescue    = 20;
-    Real gradient_rescue_shrink = Real( 1 ) / Real( 10 );
-    Real gradient_rescue_armijo = Real( 1e-4 );
-    Real cauchy_expand          = Real( 10 );
-    Real cauchy_alpha_min       = std::sqrt( std::numeric_limits<Real>::denorm_min() );
-    Real cauchy_alpha_max       = Real( 1e8 );
-    Real cauchy_radius_factor   = Real( 2 );
+    bool enable_gradient_rescue = true;  //!< enable the projected Cauchy (gradient) rescue
+    int  max_gradient_rescue    = 20;  //!< maximum number of backtracking trials of the gradient rescue
+    Real gradient_rescue_shrink = Real( 1 ) / Real( 10 );  //!< step shrink factor of the gradient rescue
+    Real gradient_rescue_armijo = Real( 1e-4 );  //!< Armijo coefficient of the gradient rescue
+    Real cauchy_expand          = Real( 10 );  //!< expansion factor of the Cauchy step length
+    Real cauchy_alpha_min       = std::sqrt( std::numeric_limits<Real>::denorm_min() );  //!< smallest Cauchy step length
+    Real cauchy_alpha_max       = Real( 1e8 );  //!< largest Cauchy step length
+    Real cauchy_radius_factor   = Real( 2 );  //!< radius factor of the Cauchy step
 
     // Primary semismooth-Newton candidate.  The generalized Jacobian is
     //
@@ -597,47 +645,51 @@ namespace Utils::Minimize_BBOX_Newton_details
     // Hence a safe Newton candidate exists when the free Hessian H_FF is
     // numerically positive definite.  For an unbounded box D=I, F={1,...,n},
     // and this test/solve becomes the ordinary pure Newton step H d = g.
-    bool enable_primary_semismooth      = true;
-    Real primary_pd_factor              = Real( 256 );
-    Real primary_acceptance_threshold   = Real( 1e-4 );
-    int  max_primary_model_backtracking = 12;
-    Real primary_model_shrink           = Real( 1 ) / Real( 2 );
+    bool enable_primary_semismooth      = true;  //!< enable the primary semismooth-Newton candidate
+    Real primary_pd_factor              = Real( 256 );  //!< factor in the positive-definiteness tolerance of the free Hessian block
+    Real primary_acceptance_threshold   = Real( 1e-4 );  //!< acceptance threshold of the primary candidate
+    int  max_primary_model_backtracking = 12;  //!< maximum model backtracking steps of the primary candidate
+    Real primary_model_shrink           = Real( 1 ) / Real( 2 );  //!< shrink factor of the model backtracking
 
     // If the cubic backtracking still cannot produce a step, retain the more
     // permissive semismooth rescue used by the previous revision.
-    bool enable_semismooth_rescue     = true;
-    int  semismooth_rescue_iterations = 2;
+    bool enable_semismooth_rescue     = true;  //!< enable the permissive semismooth rescue
+    int  semismooth_rescue_iterations = 2;  //!< number of iterations of the semismooth rescue
 
     // Upper bound on the number of saddle escapes attempted inside a single
     // solve.  `certify_or_escape` is reached only from a first-order stationary
     // point; without a cap a flat saddle can be entered and left repeatedly
     // until the iteration budget is gone, paying f/g/H evaluations for nothing.
     // Once the budget is spent the stationary point is reported as it stands.
-    int max_certificate_escapes = 8;
+    int max_certificate_escapes = 8;  //!< maximum number of saddle escapes per solve
 
     // Use TRON's actual/predicted reduction ratio only to adapt M after a cubic
     // step has already passed the AdaN acceptance tests.  Thus it changes speed,
     // not the fundamental acceptance criterion.
-    Real ratio_decrease_threshold = Real( 1 ) / Real( 4 );
-    Real ratio_increase_threshold = Real( 3 ) / Real( 4 );
-    Real ratio_good_M_factor      = Real( 1 ) / Real( 2 );
-    Real ratio_bad_M_factor       = Real( 2 );
+    Real ratio_decrease_threshold = Real( 1 ) / Real( 4 );  //!< reduction ratio below which the Lipschitz estimate is increased
+    Real ratio_increase_threshold = Real( 3 ) / Real( 4 );  //!< reduction ratio above which the Lipschitz estimate is decreased
+    Real ratio_good_M_factor      = Real( 1 ) / Real( 2 );  //!< factor applied to the Lipschitz estimate for a good ratio
+    Real ratio_bad_M_factor       = Real( 2 );  //!< factor applied to the Lipschitz estimate for a bad ratio
 
     // Terminal high-accuracy Newton polishing.  The formulas are again written
     // only through the projected residual p.  For [-inf,+inf]^n they reduce to
     // the pure Newton polishing used by MinimizeNewtonCubic.
-    bool enable_polishing          = true;
-    int  max_polish_iterations     = 12;
-    int  max_polish_backtracking   = 12;
-    Real polish_trigger            = std::sqrt( std::sqrt( eps ) );
-    Real polish_tolerance          = Real( 0 );  // 0 -> 128*eps
-    Real polish_armijo             = Real( 1e-4 );
-    Real projection_derivative_tol = Real( 64 ) * eps;
-    int  linear_refinement_steps   = 0;           // compatibility; off to preserve exact reduction
-    Real polish_bound_factor       = Real( 64 );  // compatibility
+    bool enable_polishing          = true;  //!< enable the terminal Newton polishing
+    int  max_polish_iterations     = 12;  //!< maximum number of polishing iterations
+    int  max_polish_backtracking   = 12;  //!< maximum number of backtracking steps per polishing iteration
+    Real polish_trigger            = std::sqrt( std::sqrt( eps ) );  //!< projected-gradient level at which polishing starts
+    Real polish_tolerance          = Real( 0 );  //!< polishing tolerance (0 -> 128*eps)
+    Real polish_armijo             = Real( 1e-4 );  //!< Armijo coefficient of the polishing line search
+    Real projection_derivative_tol = Real( 64 ) * eps;  //!< tolerance used to detect the active set in the projection derivative
+    int  linear_refinement_steps   = 0;  //!< number of iterative-refinement steps of the linear solves (compatibility; off to preserve exact reduction)
+    Real polish_bound_factor       = Real( 64 );  //!< bound factor of the polishing phase (compatibility)
 
-    int verbose = 0;
+    int verbose = 0;  //!< verbosity level (0: silent)
 
+    /**
+     * @brief Set both the absolute and the relative tolerance.
+     * @param tolerance Tolerance value.
+     */
     void set_tolerances( Real tolerance )
     {
       absolute_tolerance = tolerance;
@@ -655,32 +707,32 @@ namespace Utils::Minimize_BBOX_Newton_details
    */
   template <typename Real = double> struct Result
   {
-    Vector<Real> x;
-    Real         objective                     = std::numeric_limits<Real>::quiet_NaN();
-    Real         projected_gradient_norm       = std::numeric_limits<Real>::quiet_NaN();
-    Real         projected_gradient_norm_inf   = std::numeric_limits<Real>::quiet_NaN();
-    Real         primal_feasibility            = Real( 0 );
-    Real         step_norm                     = std::numeric_limits<Real>::infinity();
-    Real         lambda                        = Real( 0 );
-    Real         hessian_lipschitz_estimate    = Real( 0 );
-    Real         optimality_tolerance          = std::numeric_limits<Real>::quiet_NaN();
-    Real         minimum_critical_eigenvalue   = std::numeric_limits<Real>::quiet_NaN();
-    Real         effective_step_tolerance      = std::numeric_limits<Real>::quiet_NaN();
-    Real         effective_curvature_tolerance = std::numeric_limits<Real>::quiet_NaN();
-    int          iterations                    = 0;
-    int          function_evaluations          = 0;
-    int          gradient_evaluations          = 0;
-    int          hessian_evaluations           = 0;
-    int          rejected_steps                = 0;
-    int          fallback_steps                = 0;
-    int          model_rejections              = 0;
-    int          gradient_rescue_steps         = 0;
-    int          primary_semismooth_attempts   = 0;
-    int          primary_semismooth_steps      = 0;
-    int          primary_semismooth_rejected   = 0;
-    int          semismooth_rescue_steps       = 0;
-    int          polish_iterations             = 0;
-    int          polish_backtracks             = 0;
+    Vector<Real> x;  //!< final point
+    Real         objective                     = std::numeric_limits<Real>::quiet_NaN();  //!< objective value at the final point
+    Real         projected_gradient_norm       = std::numeric_limits<Real>::quiet_NaN();  //!< 2-norm of the projected gradient at the final point
+    Real         projected_gradient_norm_inf   = std::numeric_limits<Real>::quiet_NaN();  //!< infinity-norm of the projected gradient at the final point
+    Real         primal_feasibility            = Real( 0 );  //!< bound violation of the final point
+    Real         step_norm                     = std::numeric_limits<Real>::infinity();  //!< norm of the last step
+    Real         lambda                        = Real( 0 );  //!< last regularization (shift) parameter
+    Real         hessian_lipschitz_estimate    = Real( 0 );  //!< final estimate of the Hessian Lipschitz constant
+    Real         optimality_tolerance          = std::numeric_limits<Real>::quiet_NaN();  //!< tolerance used in the stopping test
+    Real         minimum_critical_eigenvalue   = std::numeric_limits<Real>::quiet_NaN();  //!< minimum eigenvalue of the Hessian on the critical subspace (NaN if not computed)
+    Real         effective_step_tolerance      = std::numeric_limits<Real>::quiet_NaN();  //!< effective step tolerance
+    Real         effective_curvature_tolerance = std::numeric_limits<Real>::quiet_NaN();  //!< effective curvature tolerance
+    int          iterations                    = 0;  //!< number of outer iterations performed
+    int          function_evaluations          = 0;  //!< number of objective evaluations
+    int          gradient_evaluations          = 0;  //!< number of gradient evaluations
+    int          hessian_evaluations           = 0;  //!< number of Hessian evaluations
+    int          rejected_steps                = 0;  //!< number of rejected trial steps
+    int          fallback_steps                = 0;  //!< number of fallback steps
+    int          model_rejections              = 0;  //!< number of trial steps rejected by the quadratic-model safeguard
+    int          gradient_rescue_steps         = 0;  //!< number of gradient (Cauchy) rescue steps
+    int          primary_semismooth_attempts   = 0;  //!< number of primary semismooth candidates attempted
+    int          primary_semismooth_steps      = 0;  //!< number of accepted primary semismooth steps
+    int          primary_semismooth_rejected   = 0;  //!< number of rejected primary semismooth candidates
+    int          semismooth_rescue_steps       = 0;  //!< number of semismooth rescue steps
+    int          polish_iterations             = 0;  //!< number of polishing iterations
+    int          polish_backtracks             = 0;  //!< number of backtracking steps in the polishing phase
     //! True when the returned point satisfied the first-order stopping test but
     //! second-order stationarity on the critical cone could not be certified and
     //! no feasible escape along negative curvature decreased the objective.  The
@@ -688,8 +740,12 @@ namespace Utils::Minimize_BBOX_Newton_details
     //! saddle.  `status` is `converged` in that case, so a caller that needs a
     //! certified minimum must test this flag as well.
     bool         certificate_failed            = false;
-    Status       status                        = Status::unknown;
+    Status       status                        = Status::unknown;  //!< termination code
 
+    /**
+     * @brief Test whether the solver converged.
+     * @return `true` only when `status` is `Status::converged`.
+     */
     [[nodiscard]] bool success() const noexcept { return status == Status::converged; }
   };
 
@@ -697,6 +753,13 @@ namespace Utils::Minimize_BBOX_Newton_details
   {
     // P_[l,u](x).  This is the ONLY place where the box enters the globalized
     // cubic iteration.  For l=-inf,u=+inf the expression is exactly x.
+    /**
+     * @brief Project a point onto the box [lower, upper].
+     * @param z Output: the projection of `x`.
+     * @param x Point to project.
+     * @param lower Lower bounds.
+     * @param upper Upper bounds.
+     */
     template <typename Z, typename X, typename L, typename U> void project(
       Eigen::MatrixBase<Z> &       z,
       Eigen::MatrixBase<X> const & x,
@@ -718,13 +781,26 @@ namespace Utils::Minimize_BBOX_Newton_details
   template <typename Real = double> class Solver
   {
   public:
-    using Vec = Vector<Real>;
-    using Mat = Matrix<Real>;
+    using Vec = Vector<Real>;  //!< dense vector type
+    using Mat = Matrix<Real>;  //!< dense matrix type
 
+    /**
+     * @brief Construct a solver and allocate workspace for the given dimension.
+     * @param dimension Number of optimization variables.
+     * @param options Initial solver options.
+     */
     explicit Solver( Eigen::Index dimension = 0, Options<Real> options = {} ) : m_options( options )
     { resize( dimension ); }
 
+    /**
+     * @brief Mutable access to the solver options.
+     * @return Reference to the options.
+     */
     [[nodiscard]] Options<Real> &       options() noexcept { return m_options; }
+    /**
+     * @brief Read-only access to the solver options.
+     * @return Constant reference to the options.
+     */
     [[nodiscard]] Options<Real> const & options() const noexcept { return m_options; }
 
     /**
@@ -753,8 +829,6 @@ namespace Utils::Minimize_BBOX_Newton_details
       m_free_indices.reserve( static_cast<std::size_t>( m_n ) );
     }
 
-    template <typename Problem>
-      requires ProblemFor<Problem, Real>
     /**
      * @brief Solve the box-constrained problem without a user callback.
      * @param problem Problem object providing objective/gradient/Hessian.
@@ -763,6 +837,8 @@ namespace Utils::Minimize_BBOX_Newton_details
      * @param upper Componentwise upper bounds.
      * @return Final Result structure.
      */
+    template <typename Problem>
+      requires ProblemFor<Problem, Real>
     Result<Real> solve(
       Problem &            problem,
       ConstVectorRef<Real> x0,
@@ -773,18 +849,18 @@ namespace Utils::Minimize_BBOX_Newton_details
       return solve( problem, x0, lower, upper, keep_going );
     }
 
-    template <typename Problem, typename Callback>
-      requires ProblemFor<Problem, Real>
     /**
      * @brief Solve the box-constrained problem with an iteration callback.
      *
+     * @tparam Problem Problem type satisfying ProblemFor.
+     * @tparam Callback Callback type.
      * @param problem Problem object providing objective/gradient/Hessian.
      * @param x0 Initial point; projected onto @f$[\ell,u]@f$ before use.
      * @param lower Lower bound vector.
      * @param upper Upper bound vector.
-     * @param callback Invoked with a transient Result after initialization and
-     *                 after each accepted outer step. Returning false stops the
-     *                 solver with Status::user.
+     * @param callback Callback accepted for interface compatibility; the
+     *                 current implementation does not invoke it.
+     * @return Final Result structure.
      *
      * @details
      * The method implements the complete globalization hierarchy documented at
@@ -792,6 +868,8 @@ namespace Utils::Minimize_BBOX_Newton_details
      * through @f$p(x)=x-P(x-g(x))@f$, ensuring algebraic reduction to the
      * unconstrained method when the bounds are infinite.
      */
+    template <typename Problem, typename Callback>
+      requires ProblemFor<Problem, Real>
     Result<Real> solve(
       Problem &            problem,
       ConstVectorRef<Real> x0,
@@ -1946,27 +2024,63 @@ namespace Utils
   template <typename Real> using VectorRef      = Minimize_BBOX_Newton_details::VectorRef<Real>;
   template <typename Real> using MatrixRef      = Minimize_BBOX_Newton_details::MatrixRef<Real>;
   // ProblemFor already defined in Utils_minimize_BBOX_Common.hh as Utils::ProblemFor
+  //! Solver options (alias of Minimize_BBOX_Newton_details::Options).
   template <typename Real = double> using Options = Minimize_BBOX_Newton_details::Options<Real>;
+  //! Solver result (alias of Minimize_BBOX_Newton_details::Result).
   template <typename Real = double> using Result  = Minimize_BBOX_Newton_details::Result<Real>;
+  //! Termination code (alias of Minimize_BBOX_Newton_details::Status).
   using Status                                    = Minimize_BBOX_Newton_details::Status;
   using Minimize_BBOX_Newton_details::to_string;
 
+  /**
+   * @brief Public dense box-constrained Newton/cubic minimizer.
+   *
+   * Thin wrapper of Minimize_BBOX_Newton_details::Solver that adds overloads
+   * accepting three callables (objective, gradient, Hessian) instead of a
+   * problem object.
+   *
+   * @tparam Real Floating-point scalar type.
+   */
   template <typename Real = double> class Minimize_BBOX_Newton : public Minimize_BBOX_Newton_details::Solver<Real>
   {
     using Base = Minimize_BBOX_Newton_details::Solver<Real>;
 
   public:
-    using Vector  = Minimize_BBOX_Newton_details::Vector<Real>;
-    using Matrix  = Minimize_BBOX_Newton_details::Matrix<Real>;
-    using Options = Minimize_BBOX_Newton_details::Options<Real>;
-    using Result  = Minimize_BBOX_Newton_details::Result<Real>;
-    using Status  = Minimize_BBOX_Newton_details::Status;
+    using Vector  = Minimize_BBOX_Newton_details::Vector<Real>;   //!< dense vector type
+    using Matrix  = Minimize_BBOX_Newton_details::Matrix<Real>;   //!< dense matrix type
+    using Options = Minimize_BBOX_Newton_details::Options<Real>;  //!< solver options type
+    using Result  = Minimize_BBOX_Newton_details::Result<Real>;   //!< solver result type
+    using Status  = Minimize_BBOX_Newton_details::Status;         //!< termination code type
     using Base::Base;
     using Base::solve;
+    /**
+     * @brief Set both absolute and relative tolerances.
+     * @param tol Tolerance value.
+     */
     void set_tolerances( Real tol ) { this->options().set_tolerances( tol ); }
+    /**
+     * @brief Set the maximum number of outer iterations.
+     * @param n Maximum number of iterations.
+     */
     void set_max_iterations( int n ) { this->options().max_iterations = n; }
 
     // --- lambda-based convenience overloads (dense Vector / Matrix) ---
+    /**
+     * @brief Solve using three callables for objective, gradient and Hessian.
+     *
+     * The callables are wrapped with `make_problem`.
+     *
+     * @tparam Obj  Objective callable type.
+     * @tparam Grad Gradient callable type.
+     * @tparam Hess Hessian callable type.
+     * @param obj Objective callable.
+     * @param grad Gradient callable.
+     * @param hess Hessian callable.
+     * @param x0 Initial point; projected onto the box before use.
+     * @param lower Lower bound vector.
+     * @param upper Upper bound vector.
+     * @return Final Result structure.
+     */
     template <typename Obj, typename Grad, typename Hess> Result solve(
       Obj &&                                             obj,
       Grad &&                                            grad,
@@ -1980,6 +2094,24 @@ auto prob =
       return Base::solve( prob, x0, lower, upper );
     }
 
+    /**
+     * @brief Solve using three callables and an iteration callback.
+     *
+     * The callables are wrapped with `make_problem`.
+     *
+     * @tparam Obj  Objective callable type.
+     * @tparam Grad Gradient callable type.
+     * @tparam Hess Hessian callable type.
+     * @tparam Callback Callback type.
+     * @param obj Objective callable.
+     * @param grad Gradient callable.
+     * @param hess Hessian callable.
+     * @param x0 Initial point; projected onto the box before use.
+     * @param lower Lower bound vector.
+     * @param upper Upper bound vector.
+     * @param callback Callback forwarded to the base solver.
+     * @return Final Result structure.
+     */
   template <typename Obj, typename Grad, typename Hess, typename Callback> Result solve(
       Obj &&                                             obj,
       Grad &&                                            grad,
@@ -1995,9 +2127,22 @@ auto prob =
     }
   };
 
+  //! Deduction guide: deduce `Real` from the options type.
   template <typename Real> Minimize_BBOX_Newton( Eigen::Index, Minimize_BBOX_Newton_details::Options<Real> )
     -> Minimize_BBOX_Newton<Real>;
 
+  /**
+   * @brief One-shot convenience function: build a solver and minimize.
+   *
+   * @tparam Real Floating-point scalar type.
+   * @tparam Problem Problem type satisfying ProblemFor.
+   * @param problem Problem object providing objective/gradient/Hessian.
+   * @param x0 Initial point; projected onto the box before use.
+   * @param lower Lower bound vector.
+   * @param upper Upper bound vector.
+   * @param options Solver options.
+   * @return Final Result structure.
+   */
   template <typename Real = double, typename Problem>
     requires Minimize_BBOX_Newton_details::ProblemFor<Problem, Real>
   Minimize_BBOX_Newton_details::Result<Real> minimize(

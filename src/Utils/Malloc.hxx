@@ -249,6 +249,11 @@ namespace Utils
       m_num_total_values = n;
     }
 
+    //! Generic-integer overload of allocate(size_t).
+    /*!
+     * \tparam T2 Integral type of `n`.
+     * \param n Number of objects to allocate.
+     */
     template <typename T2> void allocate( T2 n )
     {
       static_assert( std::is_integral<T2>::value, "allocate() accepts only integral types!" );
@@ -266,6 +271,11 @@ namespace Utils
       m_num_allocated    = 0;
     }
 
+    //! Generic-integer overload of reallocate(size_t).
+    /*!
+     * \tparam T2 Integral type of `n`.
+     * \param n Number of objects to reallocate.
+     */
     template <typename T2> void reallocate( T2 n )
     {
       static_assert( std::is_integral<T2>::value, "reallocate() accepts only integral types!" );
@@ -319,6 +329,12 @@ namespace Utils
       return m_p_memory + offs;
     }
 
+    //! Generic-integer overload of operator()(size_t).
+    /*!
+     * \tparam T2 Integral type of `sz`.
+     * \param sz Number of objects to allocate.
+     * \return Pointer to the allocated memory.
+     */
     template <typename T2> T * operator()( T2 sz )
     {
       static_assert( std::is_integral<T2>::value, "operator() accepts only integral types!" );
@@ -335,6 +351,11 @@ namespace Utils
       m_num_allocated -= sz;
     }
 
+    //! Generic-integer overload of pop(size_t).
+    /*!
+     * \tparam T2 Integral type of `n`.
+     * \param n Number of objects to free.
+     */
     template <typename T2> void pop( T2 n )
     {
       static_assert( std::is_integral<T2>::value, "pop() accepts only integral types!" );
@@ -359,6 +380,12 @@ namespace Utils
       return m_p_memory;
     }
 
+    //! Generic-integer overload of malloc(size_t).
+    /*!
+     * \tparam T2 Integral type of `n`.
+     * \param n Number of objects to allocate.
+     * \return Pointer to the allocated memory.
+     */
     template <typename T2> T * malloc( T2 n )
     {
       static_assert( std::is_integral<T2>::value, "malloc() accepts only integral types!" );
@@ -378,6 +405,12 @@ namespace Utils
       return m_p_memory;
     }
 
+    //! Generic-integer overload of realloc(size_t).
+    /*!
+     * \tparam T2 Integral type of `n`.
+     * \param n Number of objects to reallocate.
+     * \return Pointer to the reallocated memory.
+     */
     template <typename T2> T * realloc( T2 n )
     {
       static_assert( std::is_integral<T2>::value, "realloc() accepts only integral types!" );

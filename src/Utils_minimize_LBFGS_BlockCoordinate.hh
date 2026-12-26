@@ -217,20 +217,33 @@ namespace Utils
   template <typename Scalar = double> class LBFGS_BlockCoordinate
   {
   public:
+    //! Integer (index) type.
     using integer  = Eigen::Index;
+    //! Dense column vector type.
     using Vector   = Eigen::Matrix<Scalar, Eigen::Dynamic, 1>;
+    //! Objective callback: given \f$x\f$ returns \f$f(x)\f$ and, if the pointer is not null, stores the gradient in the second argument.
     using Callback = std::function<Scalar( Vector const &, Vector * )>;
 
+    //! Termination status of the minimization.
     enum class Status
     {
+      //! Converged (e.g. by stagnation of the objective).
       CONVERGED,
+      //! Maximum number of outer iterations reached.
       MAX_OUTER_ITERATIONS,
+      //! Maximum number of inner iterations reached.
       MAX_INNER_ITERATIONS,
+      //! Converged because the gradient norm is below the outer tolerance.
       GRADIENT_TOO_SMALL,
+      //! The line search failed.
       LINE_SEARCH_FAILED,
+      //! Generic failure or not yet run.
       FAILED
     };
 
+    //! Convert a status to a short string.
+    //! \param status Status value.
+    //! \return Name of the status.
     static string to_string( Status status )
     {
       switch ( status )
@@ -244,6 +257,7 @@ namespace Utils
       }
     }
 
+    //! Options of the block coordinate L-BFGS solver.
     struct Options
     {
       // Block configuration
@@ -253,26 +267,39 @@ namespace Utils
       integer max_block_size = 15;   ///< Maximum block size
 
       // Outer loop control
+      //! Maximum number of outer iterations.
       integer max_outer_iterations = 50;
+      //! Maximum number of inner L-BFGS iterations for each block.
       integer max_inner_iterations = 200;
+      //! Tolerance on the gradient norm for the outer convergence test.
       Scalar  outer_tolerance      = 1e-6;
 
       // Inner L-BFGS options
+      //! L-BFGS memory (number of correction pairs) of the inner solver.
       integer lbfgs_m     = 10;
+      //! Gradient tolerance of the inner L-BFGS solver.
       Scalar  lbfgs_g_tol = 1e-6;
+      //! Function tolerance of the inner L-BFGS solver.
       Scalar  lbfgs_f_tol = 1e-12;  // Much tighter for inner convergence
 
       // Adaptive parameters
+      //! If true the block size is adapted during the iterations.
       bool   adaptive_block_size         = true;
+      //! Relative improvement threshold to accept the progress of a block (also used for stagnation detection).
       Scalar progress_threshold          = 1e-6;   // Relative threshold for block acceptance
+      //! Absolute improvement threshold to accept the progress of a block.
       Scalar absolute_progress_threshold = 1e-12;  // Absolute threshold for tiny improvements
 
       // Convergence control
+      //! Number of consecutive stagnating cycles after which the algorithm stops.
       integer max_stagnation_count    = 3;
+      //! Relative stagnation tolerance.
       Scalar  relative_stagnation_tol = 1e-8;  // Tighter relative tolerance
 
       // Verbosity (enhanced)
+      //! Verbosity level: 0 quiet, 1 outer statistics, 2 inner progress, 3 detailed.
       integer verbosity_level     = 1;  // 0: quiet, 1: outer stats, 2: inner progress, 3: detailed
+      //! If true use Unicode box-drawing characters in the console output.
       bool    use_unicode_borders = true;
     };
 
@@ -664,8 +691,13 @@ namespace Utils
     }
 
   public:
+    //! Construct the solver.
+    //! \param opts Solver options.
     explicit LBFGS_BlockCoordinate( Options const & opts = Options() ) : m_options( opts ), m_gen( m_rd() ) {}
 
+    //! Set box constraints on the variables.
+    //! \param lower Vector of lower bounds.
+    //! \param upper Vector of upper bounds (same size as \c lower, with \c lower <= \c upper).
     void set_bounds( Vector const & lower, Vector const & upper )
     {
       Utils::Check(
@@ -681,25 +713,55 @@ namespace Utils
       m_box_handler.set_bounds( lower, upper );
     }
 
+    //! Remove the box constraints.
     void clear_bounds() { m_box_handler.clear(); }
 
+    //! Solution computed by the last run.
+    //! \return Reference to the solution vector.
     Vector const & solution() const { return m_x; }
 
     // Accessor methods for optimization results
+    //! Termination status of the last run.
+    //! \return Final status.
     Status  status() const { return m_status; }
+    //! Function value at the end of the last run.
+    //! \return Final function value.
     Scalar  final_function_value() const { return m_final_function_value; }
+    //! Function value at the starting point.
+    //! \return Initial function value.
     Scalar  initial_function_value() const { return m_initial_function_value; }
+    //! Number of outer iterations of the last run.
+    //! \return Outer iteration count.
     integer outer_iterations() const { return m_outer_iterations; }
+    //! Total number of inner iterations of the last run.
+    //! \return Inner iteration count.
     integer inner_iterations() const { return m_inner_iterations; }
+    //! Total number of iterations of the last run (outer plus inner).
+    //! \return Total iteration count.
     integer total_iterations() const { return m_total_iterations; }
+    //! Number of function evaluations counted at the outer level.
+    //! \return Outer evaluation count.
     integer outer_evaluations() const { return m_outer_evaluations; }
+    //! Number of function evaluations counted at the inner level.
+    //! \return Inner evaluation count.
     integer inner_evaluations() const { return m_inner_evaluations; }
+    //! Total number of function evaluations of the last run.
+    //! \return Total evaluation count.
     integer total_evaluations() const { return m_total_evaluations; }
+    //! Number of blocks processed in the last run.
+    //! \return Block count.
     integer blocks_processed() const { return m_blocks_processed; }
+    //! Largest improvement of the objective obtained by a single block.
+    //! \return Largest block improvement.
     Scalar  max_block_improvement() const { return m_max_block_improvement; }
 
     /**
      * @brief Enhanced optimization routine with consecutive interval blocks
+     *
+     * @tparam Linesearch Line search functor type.
+     * @param x0              Starting point (projected on the box before the first evaluation).
+     * @param global_callback Objective function and gradient on the full vector of variables.
+     * @param linesearch      Line search used by the inner L-BFGS solver.
      */
     template <typename Linesearch> void minimize(
       Vector const &     x0,

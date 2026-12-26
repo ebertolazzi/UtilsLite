@@ -121,20 +121,30 @@ namespace Utils
     //!
     //! \brief Copy constructor.
     //!
+    //! \param other Quaternion to copy.
+    //!
     Quaternion( const Quaternion & other ) = default;
 
     //!
     //! \brief Move constructor.
+    //!
+    //! \param other Quaternion to move from.
     //!
     Quaternion( Quaternion && other ) = default;
 
     //!
     //! \brief Copy assignment operator.
     //!
+    //! \param other Quaternion to copy.
+    //! \return Reference to this quaternion.
+    //!
     Quaternion & operator=( const Quaternion & other ) = default;
 
     //!
     //! \brief Move assignment operator.
+    //!
+    //! \param other Quaternion to move from.
+    //! \return Reference to this quaternion.
     //!
     Quaternion & operator=( Quaternion && other ) = default;
 
@@ -737,17 +747,25 @@ namespace Utils
     //!
     //! \brief Quaternion addition.
     //!
+    //! \param other Right-hand side quaternion.
+    //! \return Component-wise sum.
+    //!
     Quaternion operator+( const Quaternion & other ) const
     { return Quaternion( m_Q[0] + other.m_Q[0], m_Q[1] + other.m_Q[1], m_Q[2] + other.m_Q[2], m_Q[3] + other.m_Q[3] ); }
 
     //!
     //! \brief Quaternion subtraction.
     //!
+    //! \param other Right-hand side quaternion.
+    //! \return Component-wise difference.
+    //!
     Quaternion operator-( const Quaternion & other ) const
     { return Quaternion( m_Q[0] - other.m_Q[0], m_Q[1] - other.m_Q[1], m_Q[2] - other.m_Q[2], m_Q[3] - other.m_Q[3] ); }
 
     //!
     //! \brief Quaternion negation.
+    //!
+    //! \return Quaternion with all components negated.
     //!
     Quaternion operator-() const { return Quaternion( -m_Q[0], -m_Q[1], -m_Q[2], -m_Q[3] ); }
 
@@ -764,6 +782,9 @@ namespace Utils
     //! \end{aligned}
     //! \f]
     //!
+    //! \param other Right-hand side quaternion.
+    //! \return Hamilton product `*this * other`.
+    //!
     Quaternion operator*( const Quaternion & other ) const
     {
       return Quaternion(
@@ -776,11 +797,17 @@ namespace Utils
     //!
     //! \brief Scalar multiplication.
     //!
+    //! \param scalar Scalar factor.
+    //! \return Quaternion with all components multiplied by `scalar`.
+    //!
     Quaternion operator*( real_type scalar ) const
     { return Quaternion( m_Q[0] * scalar, m_Q[1] * scalar, m_Q[2] * scalar, m_Q[3] * scalar ); }
 
     //!
     //! \brief Scalar division.
+    //!
+    //! \param scalar Scalar divisor.
+    //! \return Quaternion with all components divided by `scalar`.
     //!
     Quaternion operator/( real_type scalar ) const
     {
@@ -790,6 +817,9 @@ namespace Utils
 
     //!
     //! \brief In-place addition.
+    //!
+    //! \param other Quaternion to add.
+    //! \return Reference to this quaternion.
     //!
     Quaternion & operator+=( const Quaternion & other )
     {
@@ -803,6 +833,9 @@ namespace Utils
     //!
     //! \brief In-place subtraction.
     //!
+    //! \param other Quaternion to subtract.
+    //! \return Reference to this quaternion.
+    //!
     Quaternion & operator-=( const Quaternion & other )
     {
       m_Q[0] -= other.m_Q[0];
@@ -815,6 +848,9 @@ namespace Utils
     //!
     //! \brief In-place multiplication.
     //!
+    //! \param other Right-hand side quaternion.
+    //! \return Reference to this quaternion, set to `*this * other`.
+    //!
     Quaternion & operator*=( const Quaternion & other )
     {
       *this = *this * other;
@@ -823,6 +859,9 @@ namespace Utils
 
     //!
     //! \brief In-place scalar multiplication.
+    //!
+    //! \param scalar Scalar factor.
+    //! \return Reference to this quaternion.
     //!
     Quaternion & operator*=( real_type scalar )
     {
@@ -835,6 +874,9 @@ namespace Utils
 
     //!
     //! \brief In-place scalar division.
+    //!
+    //! \param scalar Scalar divisor.
+    //! \return Reference to this quaternion.
     //!
     Quaternion & operator/=( real_type scalar )
     {
@@ -866,11 +908,17 @@ namespace Utils
     //!
     //! \brief Equality operator.
     //!
+    //! \param other Quaternion to compare with.
+    //! \return `true` if all components are exactly equal.
+    //!
     bool operator==( const Quaternion & other ) const
     { return m_Q[0] == other.m_Q[0] && m_Q[1] == other.m_Q[1] && m_Q[2] == other.m_Q[2] && m_Q[3] == other.m_Q[3]; }
 
     //!
     //! \brief Inequality operator.
+    //!
+    //! \param other Quaternion to compare with.
+    //! \return `true` if at least one component differs.
     //!
     bool operator!=( const Quaternion & other ) const { return !( *this == other ); }
 

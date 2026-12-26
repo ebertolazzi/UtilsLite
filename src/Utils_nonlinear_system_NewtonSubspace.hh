@@ -51,12 +51,25 @@ namespace Utils
    |                        |_|
   \*/
 
+  /*!
+   * \brief Inner solver acting on a subset of the unknowns of a nonlinear system
+   *
+   * Solves the nonlinear system keeping fixed the variables that are not in the active set,
+   * using damped Gauss-Newton (Levenberg-Marquardt like) steps. Each step is computed by solving a
+   * Tikhonov regularized linear least squares problem with the Jacobian restricted to the active columns;
+   * an optional line search, a lazily updated Jacobian and an adaptive damping are available.
+   * It is used by TwoLevelSubspaceNewton.
+   */
   class SubspaceInnerSolver
   {
   public:
+    //! Scalar type
     using Scalar       = double;
+    //! Dense vector type
     using Vector       = Eigen::VectorXd;
+    //! Sparse matrix type
     using SparseMatrix = Eigen::SparseMatrix<Scalar>;
+    //! Integer (index) type
     using integer      = Eigen::Index;
 
   private:
@@ -87,19 +100,76 @@ namespace Utils
   public:
     SubspaceInnerSolver() = default;
 
+    /*!
+     * \brief Set the maximum number of inner iterations
+     *
+     * \param it Maximum number of inner iterations
+     */
     void set_max_iterations( int it ) { m_max_inner_iter = it; }
+    /*!
+     * \brief Set the tolerance of the inner iterations
+     *
+     * The inner iterations stop when the residual norm is reduced below \c t times its value at the start of the call.
+     *
+     * \param t Relative tolerance
+     */
     void set_tolerance( Scalar t ) { m_inner_tol = t; }
+    /*!
+     * \brief Set the initial damping (regularization) parameter
+     *
+     * \param l Damping parameter
+     */
     void set_damping( Scalar l ) { m_inner_lambda = l; }
+    /*!
+     * \brief Enable or disable the line search on the step length
+     *
+     * \param v true to enable the line search
+     */
     void enable_line_search( bool v ) { m_use_linesearch = v; }
+    /*!
+     * \brief Set the verbosity level
+     *
+     * \param v Verbosity level (0 = silent)
+     */
     void set_verbose_level( int v ) { m_verbose = v; }
+    /*!
+     * \brief Enable or disable the lazy Jacobian update
+     *
+     * When enabled the Jacobian is not recomputed at every inner iteration.
+     *
+     * \param v true to enable the lazy update
+     */
     void enable_lazy_jacobian( bool v ) { m_lazy_jacobian = v; }
+    /*!
+     * \brief Enable or disable the adaptive damping
+     *
+     * \param v true to enable the adaptive damping
+     */
     void enable_adaptive_damping( bool v ) { m_adaptive_damping = v; }
 
+    /*!
+     * \brief Total number of inner iterations since the last reset
+     *
+     * \return Number of inner iterations
+     */
     // Getters for stats
     int get_total_inner_iterations() const { return m_total_inner_iter; }
+    /*!
+     * \brief Number of function evaluations performed by the inner solver since the last reset
+     *
+     * \return Number of function evaluations
+     */
     int get_inner_function_evals() const { return m_inner_feval; }
+    /*!
+     * \brief Number of Jacobian evaluations performed by the inner solver since the last reset
+     *
+     * \return Number of Jacobian evaluations
+     */
     int get_inner_jacobian_evals() const { return m_inner_jeval; }
 
+    /*!
+     * \brief Reset the iteration and evaluation counters
+     */
     void reset_counters()
     {
       m_total_inner_iter    = 0;
@@ -108,6 +178,19 @@ namespace Utils
       m_consecutive_rejects = 0;
     }
 
+    /*!
+     * \brief Solve the reduced problem keeping fixed the variables not in the active set
+     *
+     * The unknowns whose indices are in \c active_indices are updated in \c x_full;
+     * the residual \c f is updated accordingly.
+     *
+     * \param sys The nonlinear system
+     * \param x_full Full vector of unknowns, updated on output
+     * \param active_indices Indices of the unknowns that are free to change
+     * \param f Residual of the system at \c x_full, updated on output
+     * \param outer_iter_idx Index of the outer iteration (used only for printing)
+     * \return false if the Jacobian evaluation or the final residual evaluation failed, true otherwise
+     */
     // Risolve il problema ridotto mantenendo fisse le variabili non in
     // active_indices
     bool solve_in_subspace(
@@ -432,29 +515,57 @@ namespace Utils
    |
   \*/
 
+  /*!
+   * \brief Two-level subspace Newton solver for nonlinear systems
+   *
+   * Outer loop: at each iteration a block of unknowns is selected (see SelectionStrategy) and the system is
+   * solved approximately with respect to these unknowns only by a SubspaceInnerSolver, the others being kept fixed.
+   * The block size can be adapted to the progress of the iteration; stagnation is detected and handled with a
+   * FallbackStrategy; the selection strategy itself can be switched adaptively.
+   */
   class TwoLevelSubspaceNewton
   {
   public:
+    //! Scalar type
     using Scalar       = double;
+    //! Dense vector type
     using Vector       = Eigen::VectorXd;
+    //! Sparse matrix type
     using SparseMatrix = Eigen::SparseMatrix<Scalar>;
+    //! Integer (index) type
     using integer      = Eigen::Index;
 
+    /*!
+     * \brief Strategy used to select the block of unknowns of the outer iteration
+     */
     enum SelectionStrategy
     {
+      //! Unknowns are selected at random with uniform probability
       RANDOM_UNIFORM  = 0,
+      //! Unknowns are selected cyclically
       CYCLIC          = 1,
+      //! The unknowns with the largest absolute gradient component are selected
       GREEDY          = 2,
+      //! The unknowns with the largest absolute gradient component scaled by the norm of the Jacobian column are selected
       SCALED_GRADIENT = 3,
+      //! Strategy chosen adaptively from the recent progress (selection as for SCALED_GRADIENT)
       ADAPTIVE        = 4
     };
 
+    /*!
+     * \brief Action taken when stagnation is detected
+     */
     enum FallbackStrategy
     {
+      //! No action: the iteration stops
       NO_FALLBACK       = 0,
+      //! Double the block size
       INCREASE_BLOCK    = 1,
+      //! Perform a damped Newton step on all the unknowns
       FULL_NEWTON_STEP  = 2,
+      //! Perform a step along the negative normalized gradient of the residual norm squared
       GRADIENT_FALLBACK = 3,
+      //! Perturb the current point randomly and change the selection strategy
       RANDOM_RESTART    = 4
     };
 
@@ -502,50 +613,188 @@ namespace Utils
       m_inner_solver.enable_adaptive_damping( true );
     }
 
+    /*!
+     * \brief Set the maximum number of outer iterations
+     *
+     * \param it Maximum number of outer iterations
+     */
     // --- Configuration API (API compatibile con i Test) ---
     void set_max_iterations( int it ) { m_max_outer_iter = it; }
+    /*!
+     * \brief Set the tolerance on the residual norm
+     *
+     * \param t Tolerance (the method stops when the residual norm is below it)
+     */
     void set_tolerance( Scalar t ) { m_outer_tol = t; }
+    /*!
+     * \brief Set the (initial) number of unknowns of the block
+     *
+     * \param b Block size (values smaller than 1 are replaced by 1)
+     */
     void set_block_size( int b ) { m_block_size = std::max( 1, b ); }
+    /*!
+     * \brief Set the verbosity level
+     *
+     * \param v Verbosity level (0 = silent), forwarded to the inner solver
+     */
     void set_verbose_level( int v )
     {
       m_verbose = v;
       m_inner_solver.set_verbose_level( v );
     }
+    /*!
+     * \brief Set the strategy used to select the block of unknowns
+     *
+     * \param s Selection strategy
+     */
     void set_strategy( SelectionStrategy s ) { m_strategy = s; }
 
+    /*!
+     * \brief Enable or disable the adaptation of the block size to the progress of the iteration
+     *
+     * \param enable true to adapt the block size
+     */
     // Stagnation and adaptive configuration
     void enable_adaptive_block_size( bool enable ) { m_adaptive_block_size = enable; }
+    /*!
+     * \brief Set the minimum block size used by the adaptation
+     *
+     * \param s Minimum block size (values smaller than 1 are replaced by 1)
+     */
     void set_min_block_size( int s ) { m_min_block_size = std::max( 1, s ); }
+    /*!
+     * \brief Set the maximum block size used by the adaptation
+     *
+     * \param s Maximum block size (limited to 1000)
+     */
     void set_max_block_size( int s ) { m_max_block_size = std::min( s, 1000 ); }
+    /*!
+     * \brief Set the strategy used when stagnation is detected
+     *
+     * \param s Fallback strategy
+     */
     void set_fallback_strategy( FallbackStrategy s ) { m_fallback_strategy = s; }
+    /*!
+     * \brief Set the tolerance used to detect stagnation
+     *
+     * Stagnation is detected when the average relative reduction of the residual
+     * over the last iterations is below this value.
+     *
+     * \param tol Stagnation tolerance
+     */
     void set_stagnation_tolerance( Scalar tol ) { m_stagnation_tolerance = tol; }
+    /*!
+     * \brief Set the number of stagnation events tolerated before applying the fallback strategy
+     *
+     * \param n Maximum stagnation counter
+     */
     void set_max_stagnation_before_reset( int n ) { m_max_stagnation_before_reset = n; }
+    /*!
+     * \brief Enable or disable the adaptive switching of the selection strategy
+     *
+     * \param enable true to enable the switching
+     */
     void enable_adaptive_strategy( bool enable ) { m_adaptive_strategy = enable; }
 
+    /*!
+     * \brief Set the maximum number of iterations of the inner solver
+     *
+     * \param i Maximum number of inner iterations
+     */
     // Proxy methods for Inner Solver configuration
     void set_inner_max_iterations( int i ) { m_inner_solver.set_max_iterations( i ); }
+    /*!
+     * \brief Set the tolerance of the inner solver
+     *
+     * \param t Relative tolerance of the inner iterations
+     */
     void set_inner_tolerance( Scalar t ) { m_inner_solver.set_tolerance( t ); }
+    /*!
+     * \brief Set the initial damping parameter of the inner solver
+     *
+     * \param d Damping parameter
+     */
     void set_inner_damping( Scalar d ) { m_inner_solver.set_damping( d ); }
+    /*!
+     * \brief Enable or disable the line search of the inner solver
+     *
+     * \param b true to enable the line search
+     */
     void enable_inner_line_search( bool b ) { m_inner_solver.enable_line_search( b ); }
+    /*!
+     * \brief Enable or disable the adaptive damping of the inner solver
+     *
+     * \param b true to enable the adaptive damping
+     */
     void enable_inner_adaptive_damping( bool b ) { m_inner_solver.enable_adaptive_damping( b ); }
 
+    /*!
+     * \brief Access the inner solver
+     *
+     * \return Reference to the SubspaceInnerSolver
+     */
     // Direct Access if needed
     SubspaceInnerSolver & inner_solver() { return m_inner_solver; }
 
+    /*!
+     * \brief Number of outer iterations of the last solve
+     *
+     * \return Number of outer iterations
+     */
     // --- Getters for Statistics (API compatibile con i Test) ---
     int get_outer_iterations() const { return m_outer_iter; }
+    /*!
+     * \brief Total number of inner iterations of the last solve
+     *
+     * \return Number of inner iterations
+     */
     int get_total_iterations() const { return m_inner_solver.get_total_inner_iterations(); }
 
+    /*!
+     * \brief Number of function evaluations of the last solve
+     *
+     * \return Number of function evaluations (the initial one plus those of the inner solver)
+     */
     int get_function_evals() const { return 1 + m_inner_solver.get_inner_function_evals(); }
 
+    /*!
+     * \brief Number of Jacobian evaluations of the last solve
+     *
+     * \return Number of Jacobian evaluations (outer selection plus inner solver)
+     */
     int get_jacobian_evals() const { return m_outer_jeval + m_inner_solver.get_inner_jacobian_evals(); }
 
+    /*!
+     * \brief Residual norm at the end of the last solve
+     *
+     * \return Euclidean norm of the final residual
+     */
     Scalar final_residual() const { return m_final_residual; }
 
+    /*!
+     * \brief Recent relative progress of the residual norm
+     *
+     * \return Average relative reduction of the residual norm over the last iterations
+     */
     // Get current progress information
     Scalar get_current_progress() const { return m_current_progress; }
+    /*!
+     * \brief Current stagnation counter
+     *
+     * \return Number of stagnation events since the last reset
+     */
     int    get_stagnation_counter() const { return m_stagnation_counter; }
 
+    /*!
+     * \brief Solve the nonlinear system
+     *
+     * Iterates until the residual norm is below the tolerance, the maximum number of outer iterations is reached
+     * or the fallback strategies are exhausted.
+     *
+     * \param sys The nonlinear system
+     * \param x Initial guess on input, final approximation on output
+     * \return true if the residual norm is below the tolerance
+     */
     // --- Main Solver ---
     bool solve( NonlinearSystem const & sys, Vector & x )
     {

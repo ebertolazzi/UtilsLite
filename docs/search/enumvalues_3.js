@@ -1,8 +1,0 @@
-var searchData=
-[
-  ['deuflhard_0',['DEUFLHARD',['../d7/d9f/class_utils_1_1_newton_dumped.html#aa8a1b6823cc0acb1b98ff242ef9a85e8a747923c73f8e6489c3611d94ede5f7e4',1,'Utils::NewtonDumped']]],
-  ['dim_1',['dim',['../d1/df2/namespacerang.html#add4e682fec2856474978ff76efcc8b4ea563728df0fdd90631ac1e51258e2857d',1,'rang']]],
-  ['direct_5fsolver_5ffailure_2',['direct_solver_failure',['../df/d11/namespace_utils_1_1_small_t_r_o_n__details.html#ad52273f754ce1697dca5a9567d6382eea09a5790e34344fcec6484c59c090ca5f',1,'Utils::SmallTRON_details::direct_solver_failure'],['../df/d11/namespace_utils_1_1_small_t_r_o_n__details.html#ab287dd83f25f68522a1e7c0ef2c6c344a09a5790e34344fcec6484c59c090ca5f',1,'Utils::SmallTRON_details::direct_solver_failure'],['../db/d87/namespace_utils_1_1_t_r_o_n.html#a9649389e8e7c2e2363c77935e0b40f37a09a5790e34344fcec6484c59c090ca5f',1,'Utils::TRON::direct_solver_failure'],['../db/d87/namespace_utils_1_1_t_r_o_n.html#a9649389e8e7c2e2363c77935e0b40f37a09a5790e34344fcec6484c59c090ca5f',1,'Utils::TRON::direct_solver_failure'],['../db/d87/namespace_utils_1_1_t_r_o_n.html#ae03aa1a0ae8403b793a50f3732d4c5f4a09a5790e34344fcec6484c59c090ca5f',1,'Utils::TRON::direct_solver_failure']]],
-  ['dogleg_3',['DOGLEG',['../d7/d9f/class_utils_1_1_newton_dumped.html#aa8a1b6823cc0acb1b98ff242ef9a85e8ab023371984c3ce87e4d96a39b9270f14',1,'Utils::NewtonDumped::DOGLEG'],['../d2/db8/class_utils_1_1_trust_region_solver.html#a2857891e3daf40e4118bb9e19df6261cafb7c863b4733a96a17b62d27eb010e77',1,'Utils::TrustRegionSolver::DOGLEG']]],
-  ['dual_5finfeasible_4',['DUAL_INFEASIBLE',['../d0/d43/class_utils_1_1minimize___b_b_o_x___i_p_newton.html#ad7d6d55a22fd2a846632d703083c5e8da1583be76ac58a4ac4c024f73b3d85811',1,'Utils::minimize_BBOX_IPNewton']]]
-];

@@ -80,64 +80,102 @@ namespace Utils
   // Newton Minimizer - Versione Robusta
   // ===========================================================================
 
+  //! Newton minimizer with Levenberg-Marquardt type regularization \f$ (H+\lambda I)p=-g \f$, strong Wolfe line search and optional box constraints.
+  //! \tparam Scalar Floating point type of the problem data.
   template <typename Scalar = double> class Newton_minimizer
   {
   public:
+    //! Dense column vector type.
     using Vector       = Eigen::Matrix<Scalar, Eigen::Dynamic, 1>;
+    //! Integer (index) type.
     using integer      = Eigen::Index;
+    //! Dense matrix type.
     using Matrix       = Eigen::Matrix<Scalar, Eigen::Dynamic, Eigen::Dynamic>;
+    //! Sparse matrix type (kept for compatibility).
     using SparseMatrix = Eigen::SparseMatrix<Scalar>;  // kept for compat
+    //! Dense matrix type.
     using DenseMatrix  = Matrix;
+    //! Objective callback: given \f$x\f$ returns \f$f(x)\f$ and fills, when the pointer is not null, the gradient (second argument) and the Hessian (third argument).
     using Callback     = std::function<Scalar( Vector const &, Vector *, Matrix * )>;
+    //! Box constraint handler type.
     using BOX          = BoxConstraintHandler<Scalar>;
 
     // Stati dell'ottimizzatore
+    //! Final status of the optimizer.
     enum class Status
     {
+      //! Converged: the projected gradient norm is below the tolerance.
       CONVERGED          = 0,  // Convergenza soddisfatta (‖∇f‖ < tol)
+      //! Maximum number of iterations reached.
       MAX_ITERATIONS     = 1,  // Raggiunto limite iterazioni
+      //! The line search was not able to find an acceptable step.
       LINE_SEARCH_FAILED = 2,  // Line search non trova passo accettabile
+      //! The Hessian is singular or not positive definite and no direction could be computed.
       HESSIAN_FAILURE    = 3,  // Hessiana non definita positiva/singolare
+      //! Insufficient progress (stalled).
       STALLED            = 4,  // Progresso insufficiente (stallo)
+      //! Invalid input (wrong sizes, NaN, ...).
       INVALID_INPUT      = 5   // Input non validi (dimensioni, NaN, etc.)
     };
 
     // Opzioni configurabili
+    //! Options of the Newton minimizer.
     struct Options
     {
       // --- Parametri di Convergenza ---
+      //! Maximum number of iterations.
       integer max_iter = 200;    // Massimo numero di iterazioni
+      //! Tolerance on the projected gradient (infinity norm).
       Scalar  g_tol    = 1e-8;   // Tolleranza sul gradiente (norma infinito proiettata)
+      //! Relative tolerance on the function value.
       Scalar  f_tol    = 1e-12;  // Tolleranza relativa sulla funzione
+      //! Relative tolerance on the variables.
       Scalar  x_tol    = 1e-12;  // Tolleranza relativa sulle variabili
 
       // --- Regolarizzazione ---
+      //! Initial value of the regularization parameter \f$ \lambda \f$ (0 means pure Newton).
       Scalar lambda_init = 1e-8;   // Valore iniziale di λ (0 = Newton puro)
+      //! Minimum value of \f$ \lambda \f$.
       Scalar lambda_min  = 1e-12;  // Valore minimo di λ
+      //! Maximum value of \f$ \lambda \f$.
       Scalar lambda_max  = 1e4;    // Valore massimo di λ
+      //! Increase factor of \f$ \lambda \f$ when the direction computation fails (\f$ \lambda \to \lambda\cdot\mathrm{incr} \f$).
       Scalar lambda_incr = 2.0;    // Fattore di incremento (λ → λ*incr)
+      //! Decrease factor of \f$ \lambda \f$ (\f$ \lambda \to \lambda\cdot\mathrm{decr} \f$).
       Scalar lambda_decr = 0.5;    // Fattore di decremento (λ → λ*decr)
 
       // Parametri per strategia avanzata
+      //! Growth factor of \f$ \lambda \f$ when the quadratic model is poor.
       Scalar lambda_growth_factor = 5.0;   // Fattore crescita esponenziale
+      //! Decay factor of \f$ \lambda \f$ when the quadratic model is accurate.
       Scalar lambda_decay_factor  = 0.2;   // Fattore decadimento esponenziale
+      //! If the ratio actual/predicted reduction is below this threshold \f$ \lambda \f$ is increased.
       Scalar min_ratio_threshold  = 0.1;   // Soglia minima rapporto riduzione
+      //! If the ratio actual/predicted reduction is above this threshold \f$ \lambda \f$ is decreased.
       Scalar max_ratio_threshold  = 0.75;  // Soglia massima rapporto riduzione
 
       // --- Line Search ---
+      //! Strong Wolfe line search configuration.
       StrongWolfeLineSearch<Scalar> line_search{};  // Configurazione line search
 
       // --- Solver ---
+      //! Use the dense solver instead of the sparse one.
       bool use_dense = false;  // Usa solver denso invece che sparso
 
       // --- Verbosità ---
+      //! Verbosity level: 0 silent, 1 basic, 2 detailed, 3 debug.
       integer verbosity = 1;  // 0: silenzioso, 1: base, 2: dettagliato, 3: debug
 
       // --- Strategie Avanzate ---
+      //! If true the initial \f$ \lambda \f$ is computed from the Frobenius norm of the Hessian.
       bool   adaptive_lambda_init     = true;  // Inizializza λ basandosi su ‖H‖
+      //! Factor in \f$ \lambda_0 = \mathrm{factor}\,\|H\|_F/(1+\|x\|) \f$.
       Scalar lambda_init_factor       = 1e-6;  // Fattore per λ_init = factor * ‖H‖_F
+      //! If true fall back to the (projected) negative gradient when the Newton direction fails.
       bool   use_gradient_fallback    = true;  // Fallback a gradiente se Newton fallisce
+      //! If true keep (and return) the best point found.
       bool   keep_best_point          = true;  // Mantieni il miglior punto trovato
+      //! The projected gradient norm is considered "almost converged" when below this factor times \c g_tol.
       Scalar quasi_convergence_factor = 10.0;  // Fattore per "quasi convergenza"
     };
 
@@ -612,6 +650,9 @@ namespace Utils
 
     /**
      * @brief Converti Status in stringa
+     *
+     * @param s Status value.
+     * @return Name of the status as a string.
      */
     static std::string to_string( Status s )
     {
@@ -860,21 +901,51 @@ namespace Utils
     // METODI DI ACCESSO
     // =========================================================================
 
+    //! Status of the last run.
+    //! \return Final status.
     Status         status() const { return m_status; }
+    //! Number of iterations performed.
+    //! \return Iteration count.
     integer        iterations() const { return m_iter; }
+    //! Number of function evaluations.
+    //! \return Function evaluation count.
     integer        function_evals() const { return m_f_evals; }
+    //! Number of Hessian evaluations.
+    //! \return Hessian evaluation count.
     integer        hessian_evals() const { return m_h_evals; }
+    //! Number of line search evaluations.
+    //! \return Line search evaluation count.
     integer        line_search_evals() const { return m_ls_evals; }
+    //! Number of failures of the Newton direction.
+    //! \return Failure count.
     integer        newton_failures() const { return m_newton_fails; }
+    //! Final function value.
+    //! \return Function value at the end of the last run.
     Scalar         final_f() const { return m_f; }
+    //! Initial function value.
+    //! \return Function value at the starting point.
     Scalar         initial_f() const { return m_f_init; }
+    //! Final projected gradient norm.
+    //! \return Projected gradient norm at the end of the last run.
     Scalar         final_grad_norm() const { return m_gnorm; }
+    //! Smallest projected gradient norm reached.
+    //! \return Smallest projected gradient norm.
     Scalar         best_grad_norm() const { return m_best_gnorm; }
+    //! Best point found.
+    //! \return Reference to the best point found.
     Vector const & solution() const { return m_best_x; }
+    //! Current value of the regularization parameter \f$ \lambda \f$.
+    //! \return Current \f$ \lambda \f$.
     Scalar         current_lambda() const { return m_lambda; }
 
+    //! Select the dense solver.
+    //! \param use_dense If true use the dense solver.
     void use_dense_solver( bool use_dense ) { m_opts.use_dense = use_dense; }
+    //! Set the verbosity level.
+    //! \param level Verbosity level (0 silent, 1 basic, 2 detailed, 3 debug).
     void set_verbosity( integer level ) { m_opts.verbosity = level; }
+    //! Set the current value of the regularization parameter.
+    //! \param lambda New value of \f$ \lambda \f$.
     void set_lambda( Scalar lambda ) { m_lambda = lambda; }
 
     /**

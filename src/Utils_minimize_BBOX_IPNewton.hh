@@ -38,30 +38,47 @@ namespace Utils
   // ===========================================================================
   // Interior Point Newton Method for Box Constraints - ROBUST VERSION
   // ===========================================================================
+  /**
+   * \brief Interior-point Newton minimizer for box-constrained problems.
+   *
+   * Minimizes a smooth function subject to lower/upper bounds with a
+   * logarithmic-barrier interior-point method (Newton steps with line search,
+   * centering and recovery strategies).  The bounds must satisfy
+   * lower < upper componentwise (infinite bounds are treated as absent).
+   *
+   * \tparam Scalar Floating-point scalar type.
+   */
   template <typename Scalar = double> class minimize_BBOX_IPNewton
   {
   public:
-    using integer        = Eigen::Index;
-    using Vector         = Eigen::Matrix<Scalar, Eigen::Dynamic, 1>;
-    using Matrix         = Eigen::Matrix<Scalar, Eigen::Dynamic, Eigen::Dynamic>;
-    using SparseMatrix   = Eigen::SparseMatrix<Scalar>;  // kept for compat, not used in new interface
-    using ConstVectorRef = Eigen::Ref<Vector const>;
-    using VectorRef      = Eigen::Ref<Vector>;
-    using ConstMatrixRef = Eigen::Ref<Matrix const>;
-    using MatrixRef      = Eigen::Ref<Matrix>;
+    using integer        = Eigen::Index;                          //!< index/integer type
+    using Vector         = Eigen::Matrix<Scalar, Eigen::Dynamic, 1>;  //!< dense vector type
+    using Matrix         = Eigen::Matrix<Scalar, Eigen::Dynamic, Eigen::Dynamic>;  //!< dense matrix type
+    using SparseMatrix   = Eigen::SparseMatrix<Scalar>;  //!< sparse matrix type (kept for compat, not used in new interface)
+    using ConstVectorRef = Eigen::Ref<Vector const>;  //!< read-only vector view
+    using VectorRef      = Eigen::Ref<Vector>;  //!< writable vector view
+    using ConstMatrixRef = Eigen::Ref<Matrix const>;  //!< read-only matrix view
+    using MatrixRef      = Eigen::Ref<Matrix>;  //!< writable matrix view
+    //! Objective callback `f = callback(x, gradient_ptr, hessian_ptr)`; the gradient/Hessian are computed only when the pointers are not null.
     using Callback       = std::function<Scalar( Vector const &, Vector *, Matrix * )>;
 
+    //! Termination status of the solver.
     enum class Status
     {
-      CONVERGED         = 0,
-      MAX_ITERATIONS    = 1,
-      BARRIER_FAILED    = 2,
-      DUAL_INFEASIBLE   = 3,
-      PRIMAL_INFEASIBLE = 4,
-      FAILED            = 5,
-      NOT_STARTED       = 6
+      CONVERGED         = 0,  //!< KKT conditions satisfied to the requested tolerance
+      MAX_ITERATIONS    = 1,  //!< iteration limit reached
+      BARRIER_FAILED    = 2,  //!< barrier subproblem failed
+      DUAL_INFEASIBLE   = 3,  //!< dual infeasibility detected
+      PRIMAL_INFEASIBLE = 4,  //!< primal infeasibility detected
+      FAILED            = 5,  //!< generic failure
+      NOT_STARTED       = 6   //!< solver has not been run
     };
 
+    /**
+     * \brief Convert a status code to its name.
+     * \param s Status code.
+     * \return Name of the status, or "UNKNOWN".
+     */
     static std::string to_string( Status s )
     {
       switch ( s )
@@ -77,55 +94,64 @@ namespace Utils
       }
     }
 
+    //! Parameters controlling the interior-point iteration.
     struct Options
     {
       // General parameters — unified to 1e-9 inf-norm for all BBOX solvers
-      integer max_outer_iterations = 100;
-      integer max_inner_iterations = 500;
-      Scalar  tol                  = Scalar( 1e-9 );
-      Scalar  f_tol                = Scalar( 1e-12 );
-      Scalar  x_tol                = Scalar( 1e-12 );
-      Scalar  g_max                = Scalar( 1e-9 );  // projected grad inf-norm
+      integer max_outer_iterations = 100;  //!< maximum number of outer (barrier) iterations
+      integer max_inner_iterations = 500;  //!< maximum number of inner iterations
+      Scalar  tol                  = Scalar( 1e-9 );  //!< general convergence tolerance
+      Scalar  f_tol                = Scalar( 1e-12 );  //!< tolerance on the objective change
+      Scalar  x_tol                = Scalar( 1e-12 );  //!< tolerance on the step
+      Scalar  g_max                = Scalar( 1e-9 );  //!< tolerance on the projected gradient infinity-norm (projected grad inf-norm)
 
       // Barrier parameter
-      Scalar mu_init            = 1.0;    // Start with larger mu for stability
-      Scalar mu_min             = 1e-10;  // Less aggressive minimum
-      Scalar mu_decrease_factor = 0.5;    // Slower reduction
-      Scalar sigma              = 0.5;
+      Scalar mu_init            = 1.0;  //!< initial barrier parameter (Start with larger mu for stability)
+      Scalar mu_min             = 1e-10;  //!< minimum barrier parameter (Less aggressive minimum)
+      Scalar mu_decrease_factor = 0.5;  //!< barrier parameter reduction factor (Slower reduction)
+      Scalar sigma              = 0.5;  //!< centering parameter
 
       // Feasibility
-      Scalar epsilon_feas   = 1e-6;  // Relaxed feasibility margin
-      Scalar epsilon_infeas = 1e-4;  // Relaxed infeasibility tolerance
+      Scalar epsilon_feas   = 1e-6;  //!< feasibility margin (Relaxed feasibility margin)
+      Scalar epsilon_infeas = 1e-4;  //!< infeasibility tolerance (Relaxed infeasibility tolerance)
 
       // Newton step parameters
-      Scalar  alpha_min                  = 1e-8;
-      Scalar  alpha_reduction            = 0.5;
-      integer max_line_search_iterations = 20;
+      Scalar  alpha_min                  = 1e-8;  //!< minimum step length of the line search
+      Scalar  alpha_reduction            = 0.5;  //!< step reduction factor of the line search
+      integer max_line_search_iterations = 20;  //!< maximum number of line-search iterations
 
       // Predictor-corrector
-      bool   use_predictor_corrector = true;
-      Scalar corrector_max_ratio     = 10.0;
+      bool   use_predictor_corrector = true;  //!< enable the predictor-corrector strategy
+      Scalar corrector_max_ratio     = 10.0;  //!< maximum corrector/predictor ratio
 
       // Verbosity
-      integer verbosity = 1;
+      integer verbosity = 1;  //!< verbosity level (0: silent)
 
       // Adaptive parameters
-      bool    adaptive_mu_update   = true;
-      integer max_barrier_failures = 5;
+      bool    adaptive_mu_update   = true;  //!< enable adaptive update of the barrier parameter
+      integer max_barrier_failures = 5;  //!< maximum number of consecutive barrier failures
 
       // Line search enhancement
-      Scalar armijo_c1 = 1e-4;
+      Scalar armijo_c1 = 1e-4;  //!< Armijo sufficient-decrease constant
 
       // Progress monitoring
-      integer max_no_progress_iterations = 15;  // Increased
-      Scalar  progress_tol               = 1e-8;
+      integer max_no_progress_iterations = 15;  //!< maximum number of iterations without progress (Increased)
+      Scalar  progress_tol               = 1e-8;  //!< minimum objective decrease counted as progress
 
       // Recovery strategies
-      bool    enable_recovery       = true;  // Enable recovery from failed subproblems
-      Scalar  recovery_factor       = 10.0;  // Factor to increase mu when recovering
-      integer max_recovery_attempts = 3;     // Max recovery attempts per barrier failure
+      bool    enable_recovery       = true;  //!< enable recovery from failed subproblems (Enable recovery from failed subproblems)
+      Scalar  recovery_factor       = 10.0;  //!< factor used to increase mu when recovering (Factor to increase mu when recovering)
+      integer max_recovery_attempts = 3;  //!< maximum recovery attempts per barrier failure (Max recovery attempts per barrier failure)
 
       // --- Unified setters (same name across all BBOX solvers) ---
+      /**
+       * \brief Set all tolerances consistently from a single value.
+       *
+       * Sets `tol` and `g_max` to `t`, `f_tol` to `1e-4 t`, `x_tol` to `1e-2 t`,
+       * `epsilon_feas` to `t` and `epsilon_infeas` to `1e2 t`.
+       *
+       * \param t Base tolerance value.
+       */
       void set_tolerances( Scalar t )
       {
         tol            = t;
@@ -135,24 +161,33 @@ namespace Utils
         epsilon_feas   = t;
         epsilon_infeas = t * Scalar( 1e2 );
       }
+      /**
+       * \brief Set the maximum number of outer iterations.
+       * \param n Maximum number of outer iterations.
+       */
       void set_max_iterations( integer n ) { max_outer_iterations = n; }
     };
 
+    //! Complete result of a solve.
     struct Result
     {
-      Vector  x;
-      Status  status{ Status::NOT_STARTED };
-      Scalar  objective{ std::numeric_limits<Scalar>::quiet_NaN() };
-      Scalar  projected_gradient_norm{ std::numeric_limits<Scalar>::infinity() };
-      Scalar  primal_feasibility{ std::numeric_limits<Scalar>::infinity() };
-      Scalar  dual_infeasibility{ std::numeric_limits<Scalar>::infinity() };
-      Scalar  duality_gap{ std::numeric_limits<Scalar>::infinity() };
-      Scalar  barrier_parameter{ Scalar( 0 ) };
-      integer iterations{ 0 };
-      integer inner_iterations{ 0 };
-      integer function_evaluations{ 0 };
-      integer hessian_evaluations{ 0 };
+      Vector  x;  //!< final point
+      Status  status{ Status::NOT_STARTED };  //!< termination status
+      Scalar  objective{ std::numeric_limits<Scalar>::quiet_NaN() };  //!< objective value at the final point
+      Scalar  projected_gradient_norm{ std::numeric_limits<Scalar>::infinity() };  //!< norm of the projected gradient
+      Scalar  primal_feasibility{ std::numeric_limits<Scalar>::infinity() };  //!< primal feasibility (bound violation) measure
+      Scalar  dual_infeasibility{ std::numeric_limits<Scalar>::infinity() };  //!< dual infeasibility measure
+      Scalar  duality_gap{ std::numeric_limits<Scalar>::infinity() };  //!< duality gap (complementarity) measure
+      Scalar  barrier_parameter{ Scalar( 0 ) };  //!< final barrier parameter
+      integer iterations{ 0 };  //!< number of outer iterations
+      integer inner_iterations{ 0 };  //!< total number of inner iterations
+      integer function_evaluations{ 0 };  //!< number of objective evaluations
+      integer hessian_evaluations{ 0 };  //!< number of Hessian evaluations
 
+      /**
+       * \brief Test whether the solver converged.
+       * \return `true` only when `status` is `Status::CONVERGED`.
+       */
       [[nodiscard]] bool solved() const noexcept { return status == Status::CONVERGED; }
     };
 
@@ -658,18 +693,50 @@ namespace Utils
     }
 
   public:
+    /**
+     * \brief Construct a solver for the given dimension.
+     * \param dimension Number of variables (0: set later by resize() or set_bounds()).
+     * \param opts Solver options.
+     */
     explicit minimize_BBOX_IPNewton( integer dimension = 0, Options opts = {} ) : m_opts( std::move( opts ) )
     { resize( dimension ); }
 
+    /**
+     * \brief Construct a solver with the given options and unspecified dimension.
+     * \param opts Solver options.
+     */
     explicit minimize_BBOX_IPNewton( Options opts ) : minimize_BBOX_IPNewton( 0, std::move( opts ) ) {}
 
+    /**
+     * \brief Mutable access to the solver options.
+     * \return Reference to the options.
+     */
     [[nodiscard]] Options &       options() noexcept { return m_opts; }
+    /**
+     * \brief Read-only access to the solver options.
+     * \return Constant reference to the options.
+     */
     [[nodiscard]] Options const & options() const noexcept { return m_opts; }
 
     // Unified setters (same name across all BBOX solvers)
+    /**
+     * \brief Set all tolerances consistently from a single value.
+     * \param tol Base tolerance value (see Options::set_tolerances).
+     */
     void set_tolerances( Scalar tol ) { m_opts.set_tolerances( tol ); }
+    /**
+     * \brief Set the maximum number of outer iterations.
+     * \param n Maximum number of outer iterations.
+     */
     void set_max_iterations( integer n ) { m_opts.set_max_iterations( n ); }
 
+    /**
+     * \brief Change the problem dimension.
+     *
+     * If the dimension changes, the stored bounds are discarded.
+     *
+     * \param dimension New number of variables (must be non-negative).
+     */
     void resize( integer dimension )
     {
       Utils::Check( dimension >= 0, "minimize_BBOX_IPNewton::resize: negative dimension" );
@@ -682,6 +749,15 @@ namespace Utils
       m_dimension = dimension;
     }
 
+    /**
+     * \brief Set the box constraints.
+     *
+     * The vectors must have the same size, contain no NaN and satisfy
+     * `lower < upper` componentwise.
+     *
+     * \param lower Lower bounds.
+     * \param upper Upper bounds.
+     */
     void set_bounds( ConstVectorRef lower, ConstVectorRef upper )
     {
       Utils::Check(
@@ -697,27 +773,71 @@ namespace Utils
     }
 
     // Getters
+    //! Termination status of the last solve.
+    //! \return Status code.
     Status         status() const { return m_status; }
+    //! Number of outer iterations of the last solve.
+    //! \return Outer iteration count.
     integer        outer_iterations() const { return m_outer_iterations; }
+    //! Total number of inner iterations of the last solve.
+    //! \return Inner iteration count.
     integer        total_inner_iterations() const { return m_total_inner_iterations; }
+    //! Number of objective evaluations of the last solve.
+    //! \return Evaluation count.
     integer        function_evals() const { return m_function_evals; }
+    //! Number of Hessian evaluations of the last solve.
+    //! \return Evaluation count.
     integer        hessian_evals() const { return m_hessian_evals; }
+    //! Objective value at the final point.
+    //! \return Final objective value.
     Scalar         final_f() const { return m_final_f; }
+    //! Objective value at the (feasibility-adjusted) initial point.
+    //! \return Initial objective value.
     Scalar         initial_f() const { return m_initial_f; }
+    //! Final barrier parameter.
+    //! \return Barrier parameter.
     Scalar         final_mu() const { return m_final_mu; }
+    //! Duality gap (complementarity) measure at the final point.
+    //! \return Duality gap.
     Scalar         duality_gap() const { return m_duality_gap; }
+    //! Primal infeasibility measure at the final point.
+    //! \return Primal infeasibility.
     Scalar         primal_infeasibility() const { return m_primal_infeasibility; }
+    //! Dual infeasibility measure at the final point.
+    //! \return Dual infeasibility.
     Scalar         dual_infeasibility() const { return m_dual_infeasibility; }
+    //! Gradient (projected) norm measure at the final point.
+    //! \return Gradient norm.
     Scalar         gradient_norm() const { return m_gradient_norm; }
+    //! Final point of the last solve.
+    //! \return Reference to the solution vector.
     Vector const & solution() const { return m_x; }
+    //! Multipliers of the lower bounds at the final point.
+    //! \return Reference to the lower-bound multipliers.
     Vector const & lambda_lower() const { return m_lambda_lower; }
+    //! Multipliers of the upper bounds at the final point.
+    //! \return Reference to the upper-bound multipliers.
     Vector const & lambda_upper() const { return m_lambda_upper; }
+    //! Number of Newton steps taken.
+    //! \return Step count.
     integer        newton_steps() const { return m_newton_steps; }
+    //! Number of gradient steps taken.
+    //! \return Step count.
     integer        gradient_steps() const { return m_gradient_steps; }
+    //! Number of centering steps taken.
+    //! \return Step count.
     integer        centering_steps() const { return m_centering_steps; }
+    //! Best point (lowest objective) found during the last solve.
+    //! \return Reference to the best point.
     Vector const & best_solution() const { return m_best_x; }
+    //! Objective value at best_solution().
+    //! \return Best objective value.
     Scalar         best_f() const { return m_best_f; }
 
+    /**
+     * \brief Collect the outcome of the last solve into a Result structure.
+     * \return Result with the final point, status, measures and counters.
+     */
     [[nodiscard]] Result result() const
     {
       Result out;
@@ -736,6 +856,19 @@ namespace Utils
       return out;
     }
 
+    /**
+     * \brief Minimize a problem object over the box [lower, upper].
+     *
+     * Resizes the solver to `x0.size()`, sets the bounds and runs the
+     * interior-point iteration.
+     *
+     * \tparam Problem Type providing `objective(x, f)`, `gradient(x, g)` and `hessian(x, H)`.
+     * \param problem Problem object.
+     * \param x0 Initial point (moved strictly inside the box if necessary).
+     * \param lower Lower bounds.
+     * \param upper Upper bounds.
+     * \return Result of the solve.
+     */
     template <typename Problem>
       requires requires( Problem & problem, Vector const & x, Vector & gradient, Matrix & hessian, Scalar & f ) {
         { problem.objective( x, f ) } -> std::convertible_to<bool>;
@@ -759,6 +892,20 @@ namespace Utils
     }
 
     // --- unified dense lambda interface: f(x), grad(x,g), hess(x,H) ---
+    /**
+     * \brief Minimize over the box using three callables.
+     *
+     * \tparam Obj  Objective callable: `bool(x, f&)` or `Scalar(x)`.
+     * \tparam Grad Gradient callable: `bool(x, g)` or `void(x, g)`.
+     * \tparam Hess Hessian callable: `bool(x, H)` or `void(x, H)`.
+     * \param obj Objective callable.
+     * \param grad Gradient callable.
+     * \param hess Hessian callable.
+     * \param x0 Initial point (moved strictly inside the box if necessary).
+     * \param lower Lower bounds.
+     * \param upper Upper bounds.
+     * \return Result of the solve.
+     */
     template <typename Obj, typename Grad, typename Hess> Result solve(
       Obj &&         obj,
       Grad &&        grad,
@@ -813,6 +960,10 @@ namespace Utils
       return solve( adapt, x0, lower, upper );
     }
 
+    /**
+     * \brief One-line textual summary of the last solve.
+     * \return String with status, counters and final measures.
+     */
     std::string summary() const
     {
       return std::format(
@@ -837,6 +988,15 @@ namespace Utils
         m_centering_steps );
     }
 
+    /**
+     * \brief Run the interior-point iteration with a user callback.
+     *
+     * The bounds must have been set beforehand (see set_bounds()); results
+     * are available through result() and the getters.
+     *
+     * \param x0 Initial point (moved strictly inside the box if necessary).
+     * \param callback Objective callback (see Callback).
+     */
     void minimize( ConstVectorRef x0, Callback const & callback )
     {
       reset_results();

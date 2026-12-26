@@ -29,6 +29,7 @@ namespace Utils
    * @{
    */
 
+  //! Thread pool with one dedicated worker thread per slot; jobs are assigned to the workers in round-robin order.
   class ThreadPool1 : public ThreadPoolBase
   {
     using FUN = ThreadPoolBase::FUN;
@@ -130,6 +131,10 @@ namespace Utils
     std::vector<Worker> m_workers;
 
   public:
+    //! Construct the pool.
+    /*!
+     * \param nthread Number of worker threads (at least one is always created).
+     */
     explicit ThreadPool1(
       unsigned nthread = std::max( unsigned( 1 ), unsigned( std::thread::hardware_concurrency() - 1 ) ) )
       : ThreadPoolBase(), m_workers( size_t( check_nthread( nthread ) ) )
@@ -138,21 +143,38 @@ namespace Utils
 
     virtual ~ThreadPool1() override { m_workers.clear(); }
 
+    //! Submit a job to the next worker (round-robin); waits if that worker is still busy.
+    /*!
+     * \param fun Function to be executed by a worker thread.
+     */
     void exec( FUN && fun ) override
     {
       m_workers[m_thread_to_send].exec( std::move( fun ) );
       if ( ++m_thread_to_send >= m_workers.size() ) m_thread_to_send = 0;
     }
 
+    //! Wait until all the workers have completed their jobs.
     void wait() override
     {
       for ( auto && w : m_workers ) w.wait();
     }
 
+    //! Number of worker threads of the pool.
+    /*!
+     * \return Number of workers.
+     */
     unsigned thread_count() const override { return unsigned( m_workers.size() ); }
 
+    //! Name of the thread pool (static version).
+    /*!
+     * \return A string describing the type of thread pool.
+     */
     static char const * Name() { return "ThreadPool1"; }
 
+    //! Name of the thread pool.
+    /*!
+     * \return A string describing the type of thread pool.
+     */
     char const * name() const override { return Name(); }
   };
 

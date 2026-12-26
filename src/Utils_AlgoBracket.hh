@@ -85,7 +85,7 @@ namespace Utils
    * \tparam Real A numeric type representing the data type of the function's
    * input and output, such as `float`, `double`, etc.
    *
-   * \example
+   * \par Example
    * To create a custom function, derive from this class and implement the
    * required methods. Here is an example for the function \f$ f(x) = x^2 - 2 \f$:
    * \code{.cpp}

@@ -107,7 +107,17 @@ namespace Utils
   public:
     virtual ~Minimize_BBOX_1D_base_fun() = default;
 
+    /*!
+     * Objective value.
+     * \param x Evaluation point.
+     * \return \f$f(x)\f$.
+     */
     virtual Real eval( Real x ) const = 0;
+    /*!
+     * First derivative of the objective.
+     * \param x Evaluation point.
+     * \return \f$f'(x)\f$.
+     */
     virtual Real D( Real x ) const    = 0;
   };
 
@@ -119,12 +129,27 @@ namespace Utils
     PFUN_D m_fun_D;
 
   public:
+    /*!
+     * Store the objective and derivative callables.
+     * \param fun Callable implementing \f$f(x)\f$.
+     * \param fun_D Callable implementing \f$f'(x)\f$.
+     */
     template <typename F, typename FD> Minimize_BBOX_1D_fun( F && fun, FD && fun_D )
       : m_fun( std::forward<F>( fun ) ), m_fun_D( std::forward<FD>( fun_D ) )
     {
     }
 
+    /*!
+     * Objective value, computed by the stored callable.
+     * \param x Evaluation point.
+     * \return \f$f(x)\f$.
+     */
     Real eval( Real x ) const override { return m_fun( x ); }
+    /*!
+     * First derivative, computed by the stored callable.
+     * \param x Evaluation point.
+     * \return \f$f'(x)\f$.
+     */
     Real D( Real x ) const override { return m_fun_D( x ); }
   };
 
@@ -152,7 +177,7 @@ namespace Utils
   template <typename Real> class Minimize_BBOX_1D
   {
   public:
-    using Integer = int;
+    using Integer = int;  //!< integer type used for counters
 
     static_assert(
       std::is_same_v<Real, float> || std::is_same_v<Real, double>,
@@ -671,6 +696,10 @@ namespace Utils
     /**
      * @brief Minimize using an object derived from Minimize_BBOX_1D_base_fun.
      * @details A deterministic finite guess is selected from the interval.
+     * @param a Lower bound, possibly negative infinity.
+     * @param b Upper bound, possibly positive infinity.
+     * @param fun Objective/derivative object; it must remain valid for the call.
+     * @return Computed minimizer.
      */
     Real eval( Real a, Real b, Minimize_BBOX_1D_base_fun<Real> const * fun )
     {
@@ -692,7 +721,15 @@ namespace Utils
       return eval_impl( xguess, a, b );
     }
 
-    /** @brief Minimize using callable objects for f and f'. */
+    /**
+     * @brief Minimize using callable objects for f and f'.
+     * @details A deterministic finite guess is selected from the interval.
+     * @param a Lower bound, possibly negative infinity.
+     * @param b Upper bound, possibly positive infinity.
+     * @param fun Callable implementing \f$f(x)\f$.
+     * @param fun_D Callable implementing \f$f'(x)\f$.
+     * @return Computed minimizer.
+     */
     template <typename PFUN, typename PFUN_D> Real eval2( Real a, Real b, PFUN && fun, PFUN_D && fun_D )
     {
       Minimize_BBOX_1D_fun<Real, std::decay_t<PFUN>, std::decay_t<PFUN_D>> wrapped(
@@ -709,6 +746,7 @@ namespace Utils
      * @param b Upper bound, possibly positive infinity.
      * @param fun Callable implementing \f$f(x)\f$.
      * @param fun_D Callable implementing \f$f'(x)\f$.
+     * @return Computed minimizer.
      */
     template <typename PFUN, typename PFUN_D> Real eval2( Real xguess, Real a, Real b, PFUN && fun, PFUN_D && fun_D )
     {
@@ -719,16 +757,23 @@ namespace Utils
       return eval_impl( xguess, a, b );
     }
 
-    /** @brief Set the only algorithmic parameter. */
+    /**
+     * @brief Set the only algorithmic parameter.
+     * @param mit Maximum number of iterations; must be positive.
+     */
     void set_max_iterations( Integer mit )
     {
       Utils::Check( mit > 0, "Minimize_BBOX_1D::set_max_iterations({}) argument must be > 0\n", mit );
       m_max_iteration = mit;
     }
 
+    //! \return Maximum number of iterations allowed.
     Integer max_iterations() const { return m_max_iteration; }
+    //! \return Number of iterations used by the last call.
     Integer used_iter() const { return m_iteration_count; }
+    //! \return Number of objective evaluations performed by the last call.
     Integer num_fun_eval() const { return m_fun_evaluation_count; }
+    //! \return Number of derivative evaluations performed by the last call.
     Integer num_fun_D_eval() const { return m_fun_D_evaluation_count; }
 
     //! True if the last call returned without converging specifically
@@ -738,13 +783,20 @@ namespace Utils
     //! or poorly-conditioned bracket may need more than the default 200
     //! iterations to collapse to full floating-point precision: check this
     //! before assuming !converged() means no minimum exists.
+    //! \return `true` if the iteration budget was exhausted.
     bool hit_max_iterations() const { return m_hit_max_iterations; }
 
+    //! \return `true` if the last call converged to a minimizer.
     bool converged() const { return m_converged; }
+    //! \return Minimizer found by the last call.
     Real x_minimum() const { return m_x_min; }
+    //! \return Objective value at the minimizer.
     Real min_value() const { return m_f_min; }
+    //! \return Derivative of the objective at the minimizer.
     Real derivative() const { return m_Df_min; }
+    //! \return Lower end of the final bracketing interval.
     Real bracket_a() const { return m_bracket_a; }
+    //! \return Upper end of the final bracketing interval.
     Real bracket_b() const { return m_bracket_b; }
   };
 

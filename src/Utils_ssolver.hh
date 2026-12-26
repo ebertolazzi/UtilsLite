@@ -57,6 +57,14 @@ namespace Utils
     Solver  m_solver;
 
   public:
+    /*!
+     * \brief Construct the solver from a dense matrix
+     *
+     * Factorizes \f$ A + \lambda I \f$ with LDLT. Throws if \c A is not square or not symmetric.
+     *
+     * \param A Dense symmetric matrix
+     * \param lambda Value added to the diagonal of \c A
+     */
     explicit DenseSymmetricSolver( Matrix const & A, Scalar lambda )
     {
       Utils::Check( A.rows() == A.cols(), "DenseSymmetricSolver( A, λ={} ) Matrix A must be square.", lambda );
@@ -65,6 +73,15 @@ namespace Utils
       new ( &m_solver ) Solver( A + lambda * Matrix::Identity( A.rows(), A.cols() ) );
     }
 
+    /*!
+     * \brief Construct the solver from a sparse matrix
+     *
+     * The matrix is converted to dense and \f$ A + \lambda I \f$ is factorized with LDLT.
+     * Throws if \c A is not square or not symmetric.
+     *
+     * \param A Sparse symmetric matrix
+     * \param lambda Value added to the diagonal of \c A
+     */
     explicit DenseSymmetricSolver( SparseMatrix const & A, Scalar lambda )
     {
       Utils::Check( A.rows() == A.cols(), "DenseSymmetricSolver( A, λ={} ) Matrix A must be square.", lambda );
@@ -75,6 +92,12 @@ namespace Utils
       new ( &m_solver ) Solver( AA );
     }
 
+    /*!
+     * \brief Solve \f$ (A + \lambda I) x = b \f$
+     *
+     * \param b Right-hand side
+     * \return The solution vector \f$ x \f$
+     */
     Vector solve( Vector const & b ) const
     {
       Utils::Check(
@@ -85,6 +108,11 @@ namespace Utils
       return m_solver.solve( b );
     }
 
+    /*!
+     * \brief Solve \f$ (A + \lambda I) x = b \f$ overwriting \c b with the solution
+     *
+     * \param b Right-hand side on input, solution on output
+     */
     void solve_in_place( Vector & b ) const
     {
       Utils::Check(
@@ -114,6 +142,15 @@ namespace Utils
     Solver  m_solver;
 
   public:
+    /*!
+     * \brief Construct the solver from a sparse matrix
+     *
+     * Factorizes \f$ A + \lambda I \f$ with a sparse LDLT. Throws if \c A is not square or not
+     * symmetric, or if the factorization fails.
+     *
+     * \param A Sparse symmetric matrix
+     * \param lambda Value added to the diagonal of \c A
+     */
     explicit SparseSymmetricSolver( SparseMatrix const & A, Scalar lambda )
     {
       Utils::Check( A.rows() == A.cols(), "SparseSymmetricSolver( A, λ={} ) Matrix A must be square.", lambda );
@@ -132,6 +169,15 @@ namespace Utils
         lambda );
     }
 
+    /*!
+     * \brief Construct the solver from a dense matrix
+     *
+     * The matrix is converted to sparse and \f$ A + \lambda I \f$ is factorized with a sparse LDLT.
+     * Throws if \c A is not square or not symmetric, or if the factorization fails.
+     *
+     * \param A Dense symmetric matrix
+     * \param lambda Value added to the diagonal of \c A
+     */
     explicit SparseSymmetricSolver( Matrix const & A, Scalar lambda )
     {
       Utils::Check( A.rows() == A.cols(), "SparseSymmetricSolver( A, λ={} ) Matrix A must be square.", lambda );
@@ -150,6 +196,12 @@ namespace Utils
         lambda );
     }
 
+    /*!
+     * \brief Solve \f$ (A + \lambda I) x = b \f$
+     *
+     * \param b Right-hand side
+     * \return The solution vector \f$ x \f$
+     */
     Vector solve( Vector const & b ) const
     {
       Utils::Check(
@@ -160,6 +212,11 @@ namespace Utils
       return m_solver.solve( b );
     }
 
+    /*!
+     * \brief Solve \f$ (A + \lambda I) x = b \f$ overwriting \c b with the solution
+     *
+     * \param b Right-hand side on input, solution on output
+     */
     void solve_in_place( Vector & b ) const
     {
       Utils::Check(
@@ -182,23 +239,52 @@ namespace Utils
     using SparseMatrix = Eigen::SparseMatrix<Scalar>;
 
   public:
+    /*!
+     * \brief Contiguous diagonal block of a block diagonal matrix
+     */
     struct DiagonalBlock
     {
+      //! Index of the first row (and column) of the block
       integer start_row;
+      //! Number of rows (and columns) of the block
       integer size;
+      //! true if the block is to be treated as dense, false if as sparse
       bool    is_dense = true;
 
+      /*!
+       * \brief Construct a diagonal block
+       *
+       * \param sr Index of the first row of the block
+       * \param sz Size of the block
+       * \param dense true if the block is treated as dense (default true)
+       */
       DiagonalBlock( integer sr, integer sz, bool dense = true ) : start_row( sr ), size( sz ), is_dense( dense ) {}
     };
 
+    /*!
+     * \brief Description of the block structure of a symmetric matrix
+     */
     struct Partitioning
     {
+      //! true if the matrix is purely diagonal
       bool                       is_purely_diagonal = false;
+      //! Diagonal blocks (empty if no block structure was detected)
       std::vector<DiagonalBlock> diagonal_blocks;
 
+      /*!
+       * \brief Check if a block structure is available
+       *
+       * \return true if the matrix is purely diagonal or the list of diagonal blocks is not empty
+       */
       bool has_partitioning() const { return is_purely_diagonal || !diagonal_blocks.empty(); }
     };
 
+    /*!
+     * \brief Check if a sparse matrix is purely diagonal
+     *
+     * \param A Sparse matrix
+     * \return true if all the stored entries of \c A are on the diagonal
+     */
     static bool is_purely_diagonal( const SparseMatrix & A )
     {
       for ( int k = 0; k < A.outerSize(); ++k )
@@ -211,6 +297,18 @@ namespace Utils
       return true;
     }
 
+    /*!
+     * \brief Detect a block diagonal structure of a sparse matrix
+     *
+     * The connected components of the graph of the off-diagonal non-zero entries are computed.
+     * Each component whose indices are contiguous becomes a diagonal block, flagged dense if its size is
+     * not greater than \c dense_threshold. If the matrix is purely diagonal only the flag
+     * \c is_purely_diagonal is set; if there is a single block covering the whole matrix the block list is empty.
+     *
+     * \param A Sparse matrix
+     * \param dense_threshold Largest block size treated as dense
+     * \return The detected partitioning
+     */
     static Partitioning analyze_pattern( const SparseMatrix & A, integer dense_threshold = 100 )
     {
       Partitioning partitioning;
@@ -460,14 +558,41 @@ namespace Utils
     }
 
   public:
+    /*!
+     * \brief Construct the solver from a dense matrix
+     *
+     * Uses the dense solver if the dimension is not greater than \c DenseThreshold, the sparse one otherwise.
+     * Throws if \c A is not square or not symmetric.
+     *
+     * \param A Dense symmetric matrix
+     * \param lambda Value added to the diagonal of \c A
+     */
     explicit SymmetricSolver( const Matrix & A, Scalar lambda ) { initialize_from_dense( A, lambda ); }
 
+    /*!
+     * \brief Construct the solver from a sparse matrix
+     *
+     * If \c partitioning has no block information the pattern of \c A is analyzed with
+     * SparsePatternAnalysis::analyze_pattern(). A diagonal matrix is solved by division, a block diagonal
+     * one block by block (if the blocks do not cover the matrix the sparse solver is used), any other
+     * matrix with the sparse solver. Throws if \c A is not square or not symmetric.
+     *
+     * \param A Sparse symmetric matrix
+     * \param lambda Value added to the diagonal of \c A
+     * \param partitioning Optional precomputed block structure of \c A
+     */
     explicit SymmetricSolver(
       const SparseMatrix & A,
       Scalar               lambda,
       const Partitioning & partitioning = Partitioning() )
     { initialize_from_sparse( A, lambda, partitioning ); }
 
+    /*!
+     * \brief Solve \f$ (A + \lambda I) x = b \f$
+     *
+     * \param b Right-hand side
+     * \return The solution vector \f$ x \f$
+     */
     Vector solve( const Vector & b ) const
     {
       Utils::Check(
@@ -507,6 +632,11 @@ namespace Utils
       return Vector();
     }
 
+    /*!
+     * \brief Solve \f$ (A + \lambda I) x = b \f$ overwriting \c b with the solution
+     *
+     * \param b Right-hand side on input, solution on output
+     */
     void solve_in_place( Vector & b ) const
     {
       Utils::Check(
@@ -538,6 +668,11 @@ namespace Utils
       }
     }
 
+    /*!
+     * \brief Name of the strategy selected at construction
+     *
+     * \return "Dense", "Sparse", "Diagonal" or "BlockDiagonal (N blocks)"
+     */
     std::string get_strategy_name() const
     {
       switch ( m_strategy )
@@ -550,10 +685,30 @@ namespace Utils
       }
     }
 
+    /*!
+     * \brief Check if the block diagonal strategy is used
+     *
+     * \return true if the matrix is solved block by block
+     */
     bool is_block_diagonal() const { return m_strategy == Strategy::BlockDiagonal; }
 
+    /*!
+     * \brief Number of diagonal blocks
+     *
+     * \return The number of blocks (zero unless the block diagonal strategy is used)
+     */
     integer get_num_blocks() const { return static_cast<integer>( m_block_solvers.size() ); }
 
+    /*!
+     * \brief Solve \f$ (A + \lambda I) x = b \f$ with an optional block-parallel path
+     *
+     * The blocks are currently solved sequentially; with \c UseParallel = false
+     * this is the same as solve().
+     *
+     * \tparam UseParallel Select the block-by-block path (only when the block diagonal strategy is used)
+     * \param b Right-hand side
+     * \return The solution vector \f$ x \f$
+     */
     // Metodo per parallelizzare la risoluzione dei blocchi (opzionale)
     template <bool UseParallel = false> Vector solve_parallel( const Vector & b ) const
     {

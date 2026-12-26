@@ -195,20 +195,21 @@
 namespace Utils::TRON_details
 {
 
+  //! Dynamic-size column vector of `Scalar`.
   template <std::floating_point Scalar> using Vector = Eigen::Matrix<Scalar, Eigen::Dynamic, 1>;
 
   /** \brief Final termination code returned by the TRON solver. */
   enum class Status
   {
-    converged,
-    max_iterations,
-    max_function_evaluations,
-    unbounded,
-    small_step,
-    non_descent_model,
-    non_finite_objective,
-    non_finite_gradient,
-    non_finite_hessian
+    converged,  //!< projected-gradient tolerance satisfied
+    max_iterations,  //!< outer iteration limit reached
+    max_function_evaluations,  //!< objective evaluation limit reached
+    unbounded,  //!< objective appears unbounded below
+    small_step,  //!< Cauchy step became too small
+    non_descent_model,  //!< quadratic model does not predict descent
+    non_finite_objective,  //!< objective returned a non-finite value
+    non_finite_gradient,  //!< gradient contains a non-finite value
+    non_finite_hessian  //!< Hessian-vector product contains a non-finite value
   };
 
   /**
@@ -247,30 +248,30 @@ namespace Utils::TRON_details
   template <std::floating_point Scalar> struct Options
   {
     // TRON parameters from JSOSolvers.jl.
-    Scalar sufficient_decrease{ Scalar( 0.01 ) };  // mu_0
-    Scalar cauchy_radius_factor{ Scalar( 1 ) };    // mu_1
-    Scalar cauchy_step_factor{ Scalar( 10 ) };     // sigma
+    Scalar sufficient_decrease{ Scalar( 0.01 ) };  //!< model sufficient-decrease coefficient (mu_0)
+    Scalar cauchy_radius_factor{ Scalar( 1 ) };  //!< Cauchy step norm must not exceed this factor times the radius (mu_1)
+    Scalar cauchy_step_factor{ Scalar( 10 ) };  //!< multiplicative factor adapting the Cauchy path parameter (sigma)
 
     // TRONTrustRegion parameters from SolverTools.jl.
-    Scalar max_radius{ Scalar( 100 ) };
-    Scalar acceptance_threshold{ Scalar( 1.0e-4 ) };
-    Scalar decrease_threshold{ Scalar( 0.25 ) };
-    Scalar increase_threshold{ Scalar( 0.75 ) };
-    Scalar large_decrease_factor{ Scalar( 0.25 ) };
-    Scalar small_decrease_factor{ Scalar( 0.5 ) };
-    Scalar increase_factor{ Scalar( 4 ) };
+    Scalar max_radius{ Scalar( 100 ) };  //!< maximum trust-region radius
+    Scalar acceptance_threshold{ Scalar( 1.0e-4 ) };  //!< minimum actual/predicted reduction ratio to accept a step
+    Scalar decrease_threshold{ Scalar( 0.25 ) };  //!< ratio below which the radius is decreased
+    Scalar increase_threshold{ Scalar( 0.75 ) };  //!< ratio above which the radius may be increased
+    Scalar large_decrease_factor{ Scalar( 0.25 ) };  //!< radius reduction factor for a poor ratio
+    Scalar small_decrease_factor{ Scalar( 0.5 ) };  //!< radius reduction factor for a mediocre ratio
+    Scalar increase_factor{ Scalar( 4 ) };  //!< radius growth factor for a good ratio
 
-    Scalar absolute_tolerance{ Scalar( 1e-9 ) };
-    Scalar relative_tolerance{ Scalar( 1e-9 ) };
-    Scalar cg_tolerance{ Scalar( 0.1 ) };
-    Scalar active_absolute_tolerance{ std::sqrt( std::numeric_limits<Scalar>::epsilon() ) };
-    Scalar active_relative_tolerance{ std::sqrt( std::numeric_limits<Scalar>::epsilon() ) };
+    Scalar absolute_tolerance{ Scalar( 1e-9 ) };  //!< absolute projected-gradient tolerance
+    Scalar relative_tolerance{ Scalar( 1e-9 ) };  //!< relative projected-gradient tolerance
+    Scalar cg_tolerance{ Scalar( 0.1 ) };  //!< relative residual tolerance of the inner CG
+    Scalar active_absolute_tolerance{ std::sqrt( std::numeric_limits<Scalar>::epsilon() ) };  //!< absolute tolerance to detect variables at a bound
+    Scalar active_relative_tolerance{ std::sqrt( std::numeric_limits<Scalar>::epsilon() ) };  //!< relative tolerance to detect variables at a bound
 
-    std::size_t max_iterations{ std::numeric_limits<std::size_t>::max() };
-    std::size_t max_function_evaluations{ std::numeric_limits<std::size_t>::max() };
-    std::size_t max_projected_newton_iterations{ 50 };
+    std::size_t max_iterations{ std::numeric_limits<std::size_t>::max() };  //!< maximum number of outer iterations
+    std::size_t max_function_evaluations{ std::numeric_limits<std::size_t>::max() };  //!< maximum number of objective evaluations
+    std::size_t max_projected_newton_iterations{ 50 };  //!< maximum number of projected Newton (face) iterations per outer iteration
     // Zero selects 2*n, matching Krylov.cg!'s default in the Julia version.
-    std::size_t max_cg_iterations{ 0 };
+    std::size_t max_cg_iterations{ 0 };  //!< maximum number of CG iterations (0 selects 2*n)
 
     // Unified setters (same name across all BBOX solvers)
     /**
@@ -294,18 +295,18 @@ namespace Utils::TRON_details
    */
   template <std::floating_point Scalar> struct Result
   {
-    Vector<Scalar> x;
-    Status         status{ Status::max_iterations };
-    Scalar         objective{ std::numeric_limits<Scalar>::quiet_NaN() };
-    Scalar         projected_gradient_norm{ std::numeric_limits<Scalar>::infinity() };
-    Scalar         trust_region_radius{ Scalar( 0 ) };
-    Scalar         last_ratio{ Scalar( 0 ) };
-    std::size_t    iterations{ 0 };
-    std::size_t    accepted_iterations{ 0 };
-    std::size_t    function_evaluations{ 0 };
-    std::size_t    gradient_evaluations{ 0 };
-    std::size_t    hessian_vector_evaluations{ 0 };
-    std::size_t    cg_iterations{ 0 };
+    Vector<Scalar> x;  //!< final point
+    Status         status{ Status::max_iterations };  //!< termination code
+    Scalar         objective{ std::numeric_limits<Scalar>::quiet_NaN() };  //!< objective value at the final point
+    Scalar         projected_gradient_norm{ std::numeric_limits<Scalar>::infinity() };  //!< norm of the projected-gradient mapping at the final point
+    Scalar         trust_region_radius{ Scalar( 0 ) };  //!< final trust-region radius
+    Scalar         last_ratio{ Scalar( 0 ) };  //!< last actual/predicted reduction ratio
+    std::size_t    iterations{ 0 };  //!< number of outer iterations performed
+    std::size_t    accepted_iterations{ 0 };  //!< number of accepted outer iterations
+    std::size_t    function_evaluations{ 0 };  //!< number of objective evaluations
+    std::size_t    gradient_evaluations{ 0 };  //!< number of gradient evaluations
+    std::size_t    hessian_vector_evaluations{ 0 };  //!< number of Hessian-vector products
+    std::size_t    cg_iterations{ 0 };  //!< cumulative number of inner CG iterations
 
     /**
      * \brief Test whether the solver satisfied its convergence criterion.
@@ -401,9 +402,9 @@ namespace Utils::TRON_details
      */
     template <std::floating_point Scalar> struct Breakpoints
     {
-      std::size_t count{ 0 };
-      Scalar      minimum{ std::numeric_limits<Scalar>::infinity() };
-      Scalar      maximum{ Scalar( 0 ) };
+      std::size_t count{ 0 };  //!< number of positive breakpoints
+      Scalar      minimum{ std::numeric_limits<Scalar>::infinity() };  //!< smallest positive breakpoint
+      Scalar      maximum{ Scalar( 0 ) };  //!< largest positive breakpoint
     };
 
     /**
@@ -414,6 +415,10 @@ namespace Utils::TRON_details
      * \f$ x_i+\alpha d_i=\ell_i \f$, retaining the smallest and largest
      * positive breakpoint encountered.
      *
+     * \param x Base point.
+     * \param direction Search direction.
+     * \param lower Lower bounds.
+     * \param upper Upper bounds.
      * \return Number, minimum, and maximum of the valid breakpoints.
      */
     template <std::floating_point Scalar> [[nodiscard]] Breakpoints<Scalar> breakpoints(
@@ -491,6 +496,12 @@ namespace Utils::TRON_details
      *   q(s)=g^Ts+\frac12 s^THs.
      * \f]
      *
+     * \param apply Operator computing the Hessian action on a vector.
+     * \param step Displacement \f$s\f$.
+     * \param gradient Gradient \f$g\f$.
+     * \param[out] operator_step Result of applying the operator to \p step.
+     * \param[out] slope Directional derivative \f$g^Ts\f$.
+     * \param[out] value Model value \f$q(s)\f$.
      * \return \c false if the operator result, slope, or model value is
      * non-finite; \c true otherwise.
      */
@@ -512,9 +523,9 @@ namespace Utils::TRON_details
     /** \brief Internal termination code for projected Cauchy-step construction. */
     enum class CauchyStatus
     {
-      success,
-      small_step,
-      non_finite_hessian
+      success,  //!< step accepted
+      small_step,  //!< step length fell below the minimum allowed
+      non_finite_hessian  //!< Hessian-vector product contains a non-finite value
     };
 
     /**
@@ -538,6 +549,9 @@ namespace Utils::TRON_details
      * \param[out] step Selected projected Cauchy displacement.
      * \param[out] hessian_step Hessian applied to \p step when evaluated.
      * \param[out] direction Workspace storing the negative gradient direction.
+     * \return \c CauchyStatus::success, \c CauchyStatus::small_step if the step
+     * length became too small, or \c CauchyStatus::non_finite_hessian if a
+     * Hessian-vector product was non-finite.
      */
     template <std::floating_point Scalar, class ApplyHessian> [[nodiscard]] CauchyStatus cauchy_step(
       Vector<Scalar> const &  x,
@@ -621,18 +635,18 @@ namespace Utils::TRON_details
     /** \brief Internal termination code for Steihaug-Toint truncated CG. */
     enum class CGStatus
     {
-      converged,
-      boundary,
-      negative_curvature,
-      iteration_limit,
-      non_finite
+      converged,  //!< relative residual tolerance reached
+      boundary,  //!< stopped on the trust-region boundary
+      negative_curvature,  //!< non-positive curvature found; stopped on the boundary
+      iteration_limit,  //!< iteration limit reached
+      non_finite  //!< non-finite value encountered
     };
 
     /** \brief Status and iteration count returned by the inner CG solver. */
     template <std::floating_point Scalar> struct CGResult
     {
-      CGStatus    status{ CGStatus::converged };
-      std::size_t iterations{ 0 };
+      CGStatus    status{ CGStatus::converged };  //!< termination code of the CG solve
+      std::size_t iterations{ 0 };  //!< number of CG iterations performed
     };
 
     /**
@@ -779,10 +793,10 @@ namespace Utils::TRON_details
     /** \brief Internal termination code for projected Newton face refinement. */
     enum class ProjectedNewtonStatus
     {
-      stationary,
-      boundary,
-      iteration_limit,
-      non_finite
+      stationary,  //!< all variables fixed, or face residual reduced below the CG tolerance
+      boundary,  //!< stopped on the trust-region boundary
+      iteration_limit,  //!< projected Newton iteration limit reached
+      non_finite  //!< non-finite value encountered
     };
 
     /**
@@ -919,6 +933,10 @@ namespace Utils::TRON_details
     /**
      * \brief Validate dimensions, bounds, initial point, and numerical options.
      *
+     * \param x Initial point.
+     * \param lower Lower bounds.
+     * \param upper Upper bounds.
+     * \param o Numerical options.
      * \throws std::invalid_argument if vector sizes are inconsistent, the
      * initial point/bounds are invalid, or any algorithmic parameter violates
      * the ordering/range assumptions required by TRON.
@@ -1205,15 +1223,15 @@ namespace Utils
   template <std::floating_point Scalar = double> class Minimize_BBOX_TRON
   {
   public:
-    using Vector         = TRON_details::Vector<Scalar>;
-    using Matrix         = Eigen::Matrix<Scalar, Eigen::Dynamic, Eigen::Dynamic>;
-    using ConstVectorRef = Eigen::Ref<Vector const>;
-    using VectorRef      = Eigen::Ref<Vector>;
-    using ConstMatrixRef = Eigen::Ref<Matrix const>;
-    using MatrixRef      = Eigen::Ref<Matrix>;
-    using Options        = TRON_details::Options<Scalar>;
-    using Result         = TRON_details::Result<Scalar>;
-    using Status         = TRON_details::Status;
+    using Vector         = TRON_details::Vector<Scalar>;  //!< dense vector type
+    using Matrix         = Eigen::Matrix<Scalar, Eigen::Dynamic, Eigen::Dynamic>;  //!< dense matrix type
+    using ConstVectorRef = Eigen::Ref<Vector const>;  //!< read-only vector view
+    using VectorRef      = Eigen::Ref<Vector>;  //!< writable vector view
+    using ConstMatrixRef = Eigen::Ref<Matrix const>;  //!< read-only matrix view
+    using MatrixRef      = Eigen::Ref<Matrix>;  //!< writable matrix view
+    using Options        = TRON_details::Options<Scalar>;  //!< solver options type
+    using Result         = TRON_details::Result<Scalar>;  //!< solver result type
+    using Status         = TRON_details::Status;  //!< termination code type
 
     /**
      * \brief Construct a solver with optional fixed problem dimension.
@@ -1227,9 +1245,15 @@ namespace Utils
       if ( dimension < 0 ) throw std::invalid_argument( "Minimize_BBOX_TRON: negative dimension" );
     }
 
-    /** \brief Obtain mutable access to the solver options. */
+    /**
+     * \brief Obtain mutable access to the solver options.
+     * \return Reference to the options.
+     */
     [[nodiscard]] Options & options() noexcept { return m_options; }
-    /** \brief Obtain read-only access to the solver options. */
+    /**
+     * \brief Obtain read-only access to the solver options.
+     * \return Constant reference to the options.
+     */
     [[nodiscard]] Options const & options() const noexcept { return m_options; }
 
     /**
@@ -1254,7 +1278,10 @@ namespace Utils
       m_dimension = dimension;
     }
 
-    /** \brief Return the configured expected problem dimension. */
+    /**
+     * \brief Return the configured expected problem dimension.
+     * \return Expected dimension (zero if not locked).
+     */
     [[nodiscard]] Eigen::Index dimension() const noexcept { return m_dimension; }
 
     /**
@@ -1296,6 +1323,14 @@ namespace Utils
      *
      * This method exists to support minimizer-oriented naming while preserving
      * exactly the same callback contract and numerical path as \c solve().
+     *
+     * \param x0 Initial point.
+     * \param lower Lower bounds.
+     * \param upper Upper bounds.
+     * \param value Objective callback.
+     * \param gradient Gradient callback.
+     * \param hessian_vector Hessian-vector product callback.
+     * \return Detailed TRON result.
      */
     template <class Value, class Gradient, class HessianVector>
       requires std::is_invocable_r_v<Scalar, Value, Vector const &> &&

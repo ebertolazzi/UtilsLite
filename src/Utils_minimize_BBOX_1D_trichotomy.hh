@@ -405,7 +405,16 @@ namespace Utils
       return this->eval_impl( std::midpoint( a, b ), a, b );
     }
 
-    /** \brief Callable interface with a user supplied initial guess. */
+    /**
+     * \brief Callable interface with a user supplied initial guess.
+     *
+     * \tparam PFUN Type of the function object (automatically deduced)
+     * \param xguess Initial finite guess
+     * \param a Lower bound of the search interval
+     * \param b Upper bound of the search interval
+     * \param pfun Callable object `Real(Real)` evaluating the objective
+     * \return Location of the minimum over the closed interval [a,b]
+     */
     template <typename PFUN> Real eval2( Real xguess, Real a, Real b, PFUN && pfun )
     {
       Trichotomy_fun<Real, std::decay_t<PFUN>> fun( std::forward<PFUN>( pfun ) );
@@ -653,6 +662,10 @@ namespace Utils
      * \see num_fun_eval() for the total number of function evaluations
      */
     Integer max_iterations() const { return m_max_iteration; }
+    /*!
+     * Number of iterations performed by the last call.
+     * \return Iteration count.
+     */
     Integer used_iter() const { return m_num_iter_done; }
 
     /**
@@ -818,9 +831,25 @@ namespace Utils
      * \see eval(), eval2(), search(), search2() for the methods that compute the minimum
      */
     bool hit_max_iterations() const { return m_hit_max_iterations; }
+    /*!
+     * Best constrained minimizer found by the last call.
+     * \return Location of the minimum.
+     */
     Real x_minimum() const { return m_x_min; }
+    /*!
+     * Objective value at x_minimum().
+     * \return Minimum value.
+     */
     Real min_value() const { return m_f_min; }
+    /*!
+     * Current lower end of the bracketing interval.
+     * \return Lower end of the interval.
+     */
     Real bracket_a() const { return m_a; }
+    /*!
+     * Current upper end of the bracketing interval.
+     * \return Upper end of the interval.
+     */
     Real bracket_b() const { return m_b; }
 
   private:

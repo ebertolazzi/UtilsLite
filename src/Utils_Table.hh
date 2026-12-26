@@ -78,12 +78,13 @@ namespace Utils
     // =============================================================
     // Junction resolution
     // =============================================================
+    //! Set of the directions in which a border junction is connected.
     struct Junction
     {
-      bool up    = false;
-      bool down  = false;
-      bool left  = false;
-      bool right = false;
+      bool up    = false;  //!< Connected upward.
+      bool down  = false;  //!< Connected downward.
+      bool left  = false;  //!< Connected to the left.
+      bool right = false;  //!< Connected to the right.
     };
 
     inline std::string resolve_junction( Junction const & j )
@@ -147,61 +148,137 @@ namespace Utils
       //!
       Style() = default;
 
+      //! Get the string used for the top border line.
+      //! \return The border string.
       string border_top() const { return m_border_top; }
+      //! Set the string used for the top border line.
+      //! \param borderStyle The border string.
       void   border_top( string borderStyle ) { m_border_top = borderStyle; }
 
+      //! Get the string used for the junction in the top border between two columns.
+      //! \return The border string.
       string border_top_mid() const { return m_border_top_mid; }
+      //! Set the string used for the junction in the top border between two columns.
+      //! \param borderStyle The border string.
       void   border_top_mid( string borderStyle ) { m_border_top_mid = borderStyle; }
 
+      //! Get the string used for the top-left corner.
+      //! \return The border string.
       string border_top_left() const { return m_border_top_left; }
+      //! Set the string used for the top-left corner.
+      //! \param borderStyle The border string.
       void   border_top_left( string borderStyle ) { m_border_top_left = borderStyle; }
 
+      //! Get the string used for the top-right corner.
+      //! \return The border string.
       string border_top_right() const { return m_border_top_right; }
+      //! Set the string used for the top-right corner.
+      //! \param borderStyle The border string.
       void   border_top_right( string borderStyle ) { m_border_top_right = borderStyle; }
 
+      //! Get the string used for the bottom border line.
+      //! \return The border string.
       string border_bottom() const { return m_border_bottom; }
+      //! Set the string used for the bottom border line.
+      //! \param borderStyle The border string.
       void   border_bottom( string borderStyle ) { m_border_bottom = borderStyle; }
 
+      //! Get the string used for the junction in the bottom border between two columns.
+      //! \return The border string.
       string border_bottom_mid() const { return m_border_bottom_mid; }
+      //! Set the string used for the junction in the bottom border between two columns.
+      //! \param borderStyle The border string.
       void   border_bottom_mid( string borderStyle ) { m_border_bottom_mid = borderStyle; }
 
+      //! Get the string used for the bottom-left corner.
+      //! \return The border string.
       string border_bottom_left() const { return m_border_bottom_left; }
+      //! Set the string used for the bottom-left corner.
+      //! \param borderStyle The border string.
       void   border_bottom_left( string borderStyle ) { m_border_bottom_left = borderStyle; }
 
+      //! Get the string used for the bottom-right corner.
+      //! \return The border string.
       string border_bottom_right() const { return m_border_bottom_right; }
+      //! Set the string used for the bottom-right corner.
+      //! \param borderStyle The border string.
       void   border_bottom_right( string borderStyle ) { m_border_bottom_right = borderStyle; }
 
+      //! Get the string used for the left border of the rows.
+      //! \return The border string.
       string border_left() const { return m_border_left; }
+      //! Set the string used for the left border of the rows.
+      //! \param borderStyle The border string.
       void   border_left( string borderStyle ) { m_border_left = borderStyle; }
 
+      //! Get the string used for the junction on the left border at a row separator.
+      //! \return The border string.
       string border_left_mid() const { return m_border_left_mid; }
+      //! Set the string used for the junction on the left border at a row separator.
+      //! \param borderStyle The border string.
       void   border_left_mid( string borderStyle ) { m_border_left_mid = borderStyle; }
 
+      //! Get the string used for the horizontal separator line between rows.
+      //! \return The border string.
       string border_mid() const { return m_border_mid; }
+      //! Set the string used for the horizontal separator line between rows.
+      //! \param borderStyle The border string.
       void   border_mid( string borderStyle ) { m_border_mid = borderStyle; }
 
+      //! Get the string used for the inner junction of a separator between rows.
+      //! \return The border string.
       string border_mid_mid() const { return m_border_mid_mid; }
+      //! Set the string used for the inner junction of a separator between rows.
+      //! \param borderStyle The border string.
       void   border_mid_mid( string borderStyle ) { m_border_mid_mid = borderStyle; }
 
+      //! Get the string used for the right border of the rows.
+      //! \return The border string.
       string border_right() const { return m_border_right; }
+      //! Set the string used for the right border of the rows.
+      //! \param borderStyle The border string.
       void   border_right( string borderStyle ) { m_border_right = borderStyle; }
 
+      //! Get the string used for the junction on the right border at a row separator.
+      //! \return The border string.
       string border_right_mid() const { return m_border_right_mid; }
+      //! Set the string used for the junction on the right border at a row separator.
+      //! \param borderStyle The border string.
       void   border_right_mid( string borderStyle ) { m_border_right_mid = borderStyle; }
 
+      //! Get the string used for the vertical separator between two columns.
+      //! \return The border string.
       string border_middle() const { return m_border_middle; }
+      //! Set the string used for the vertical separator between two columns.
+      //! \param borderStyle The border string.
       void   border_middle( string borderStyle ) { m_border_middle = borderStyle; }
 
+      //! Get the left padding of the cells (number of blanks).
+      //! \return Left padding.
       integer padding_left() const { return m_padding_left; }
+      //! Set the left padding of the cells (number of blanks).
+      //! \param padding Left padding.
       void    padding_left( integer padding ) { m_padding_left = padding; }
 
+      //! Get the right padding of the cells (number of blanks).
+      //! \return Right padding.
       integer padding_right() const { return m_padding_right; }
+      //! Set the right padding of the cells (number of blanks).
+      //! \param padding Right padding.
       void    padding_right( integer padding ) { m_padding_right = padding; }
 
+      //! Get the default alignment of the text.
+      //! \return Alignment.
       Alignment alignment() const { return m_Align; }
+      //! Set the default alignment of the text.
+      //! \param align Alignment.
       void      alignment( Alignment align ) { m_Align = align; }
 
+      //! Get the width stored in the style.
+      //! \return Width.
       integer width() const { return m_Width; }
+      //! Set the width stored in the style.
+      //! \param width Width.
       void    width( integer width ) { m_Width = width; }
     };
 
@@ -239,23 +316,51 @@ namespace Utils
       //!
       explicit Cell( Table * table, string_view val = "", integer col_span = 1 );
 
+      //! Get the text of the cell.
+      //! \return Cell content (lines separated by `\n`).
       string_view value() const { return m_Value; }
+      //! Set the text of the cell.
+      //! \param val New cell content.
       void        value( string_view val ) { m_Value = val; }
 
+      //! Get the alignment of the cell.
+      //! \return Alignment.
       Alignment alignment() const { return m_Align; }
+      //! Set the alignment of the cell.
+      //! \param align Alignment.
       void      alignment( Alignment const & align ) { m_Align = align; }
 
+      //! Get the number of columns spanned by the cell.
+      //! \return Column span.
       integer col_span() const { return m_col_span; }
+      //! Set the number of columns spanned by the cell.
+      //! \param col_span Column span.
       void    col_span( integer col_span ) { m_col_span = col_span; }
 
+      //! Width available to the cell: sum of the widths of the spanned columns plus the inner spacing.
+      //! \param col Index of the first column of the cell.
+      //! \return Width in characters.
       integer width( integer col ) const;
+      //! Number of text lines of the cell.
+      //! \return Number of lines.
       integer height() const;
 
+      //! Display width of the longest line of the cell.
+      //! \return Width in characters.
       integer maximum_line_width() const;
 
+      //! Get a line of the cell text, stripped of leading and trailing blanks.
+      //! \param idx Index of the line (0-based).
+      //! \return The line, or an empty string if `idx` is not less than height().
       string      line( integer idx ) const;
+      //! Remove in place leading and trailing blanks.
+      //! \param line String to be trimmed.
       static void trim_line( std::string & line );
 
+      //! Render a line of the cell, padded and aligned to the cell width.
+      //! \param line Index of the line (0-based).
+      //! \param col Index of the first column of the cell.
+      //! \return The rendered line (without borders).
       string render( integer line, integer col ) const;
     };
 
@@ -269,11 +374,13 @@ namespace Utils
     class Row
     {
     protected:
+      //! Vector of cells.
       using vecCell = vector<Cell>;
+      //! Vector of strings.
       using vecstr  = vector<string>;
 
-      Table * m_Table = nullptr;
-      vecCell m_Cells;
+      Table * m_Table = nullptr;  //!< Table that contains the row.
+      vecCell m_Cells;            //!< Cells of the row.
 
     public:
       //!
@@ -289,21 +396,45 @@ namespace Utils
       //!
       explicit Row( Table * table, vecstr const & cells = vecstr() );
 
+      //! Table that contains the row.
+      //! \return Pointer to the table.
       Table const * table() const { return m_Table; }
 
+      //! Replace the cells of the row.
+      //! \param cells Texts of the new cells.
       void cells( vecstr const & cells );
 
+      //! Number of cells of the row.
+      //! \return Number of cells.
       integer num_cells() const { return integer( m_Cells.size() ); }
+      //! Display width of the longest line of a cell.
+      //! \param idx Index of the cell.
+      //! \return Width in characters, 0 if `idx` is out of range.
       integer cell_width( integer idx ) const;
+      //! Set the column span of a cell (ignored if `span` is not positive or `idx` is out of range).
+      //! \param idx Index of the cell.
+      //! \param span Number of columns spanned.
       void    cell_col_span( integer idx, integer span );
 
+      //! Append a cell to the row.
+      //! \param value Text of the new cell.
       void cell( string_view value );
 
+      //! Access a cell (no range check).
+      //! \param idx Index of the cell.
+      //! \return Constant reference to the cell.
       Cell const & operator[]( integer idx ) const { return m_Cells[idx]; }
+      //! Access a cell (no range check).
+      //! \param idx Index of the cell.
+      //! \return Reference to the cell.
       Cell &       operator[]( integer idx ) { return m_Cells[idx]; }
 
+      //! Number of text lines of the row (maximum over its cells, at least 1).
+      //! \return Height of the row.
       integer height() const;
 
+      //! Render the row, borders included.
+      //! \return The rendered text, one `\n`-terminated string per text line.
       string render() const;
     };
 
@@ -317,10 +448,15 @@ namespace Utils
     class Table
     {
     public:
+      //! Vector of rows.
       using vecRow    = std::vector<Row>;
+      //! Vector of cells.
       using vecCell   = std::vector<Cell>;
+      //! Vector of strings.
       using vecstr    = std::vector<string>;
+      //! Vector of vectors of strings.
       using vecvecstr = std::vector<vecstr>;
+      //! Integer type.
       using integer   = int;
 
     private:
@@ -384,48 +520,109 @@ namespace Utils
       explicit Table( Style const & style, vecvecstr const & rows = vecvecstr() ) : m_Style( style )
       { this->rows( rows ); }
 
+      //! Set the style and replace the rows of the table.
+      //! \param style The style of the table.
+      //! \param rows A 2D vector of strings representing the table's content.
       void setup( Style const & style, vecvecstr const & rows = vecvecstr() )
       {
         m_Style = style;
         this->rows( rows );
       }
 
+      //! Set the alignment of a column (heading and rows).
+      //! \param n Index of the column; `std::out_of_range` is thrown if it is not less than num_columns().
+      //! \param align Alignment.
       void align_column( integer n, Alignment align );
+      //! Append a row to the table.
+      //! \param row Texts of the cells of the new row.
       void add_row( vecstr const & row );
 
+      //! Horizontal space between the contents of two adjacent columns (paddings plus one border).
+      //! \return Spacing in characters.
       integer cell_spacing() const;
+      //! Sum of the left and right padding.
+      //! \return Padding in characters.
       integer cell_padding() const;
 
+      //! Cells of a column, one per row (an empty cell where a row is too short).
+      //! \param n Index of the column; `std::out_of_range` is thrown if it is not less than num_columns().
+      //! \return Cells of the column.
       vecCell column( integer n ) const;
+      //! Display width of the widest line of the column (heading and rows).
+      //! \param n Index of the column; `std::out_of_range` is thrown if it is not less than num_columns().
+      //! \return Width in characters, paddings excluded.
       integer column_width( integer n ) const;
+      //! Number of columns (maximum over headings and rows, column spans included).
+      //! \return Number of columns.
       integer num_columns() const;
 
+      //! Get the style of the table.
+      //! \return The style.
       Style const & style() const { return m_Style; }
 
+      //! Set the style of the table.
+      //! \param style The style.
       void style( Style const & style ) { m_Style = style; }
 
+      //! Get the title of the table.
+      //! \return The title.
       string_view title() const { return m_Title; }
 
+      //! Set the title of the table.
+      //! \param title The title.
       void title( string_view title ) { m_Title = title; }
 
+      //! Get the headings row.
+      //! \return The headings.
       Row const & headings() const { return m_Headings; }
 
+      //! Set the headings of the table.
+      //! \param headings Texts of the heading cells.
       void headings( vecstr const & headings );
 
+      //! Access a row; `std::out_of_range` is thrown if `n` is not a valid row index.
+      //! \param n Index of the row.
+      //! \return Reference to the row.
       Row &       row( integer n );
+      //! Access a row; `std::out_of_range` is thrown if `n` is not a valid row index.
+      //! \param n Index of the row.
+      //! \return Constant reference to the row.
       Row const & row( integer n ) const;
 
+      //! Access a row, same as row().
+      //! \param n Index of the row.
+      //! \return Reference to the row.
       Row &       operator[]( integer n ) { return this->row( n ); }
+      //! Access a row, same as row().
+      //! \param n Index of the row.
+      //! \return Constant reference to the row.
       Row const & operator[]( integer n ) const { return this->row( n ); }
 
+      //! Access a cell (no range check on the column).
+      //! \param i Index of the row.
+      //! \param j Index of the cell in the row.
+      //! \return Reference to the cell.
       Cell &       operator()( integer i, integer j ) { return ( *this )[i][j]; }
+      //! Access a cell (no range check on the column).
+      //! \param i Index of the row.
+      //! \param j Index of the cell in the row.
+      //! \return Constant reference to the cell.
       Cell const & operator()( integer i, integer j ) const { return ( *this )[i][j]; }
 
+      //! Get the rows of the table.
+      //! \return The rows.
       vecRow const & rows() const { return m_Rows; }
+      //! Replace the rows of the table.
+      //! \param rows A 2D vector of strings representing the table's content.
       void           rows( vecvecstr const & rows );
 
+      //! Render a horizontal separator line.
+      //! \param row_type 0 for the top border, 2 for the bottom border, any other value for a separator between rows.
+      //! \return The rendered line, terminated by `\n`.
       std::string render_separator( integer row_type ) const;
 
+      //! Render the whole table (title, headings, rows).
+      //! \return The rendered text.
       std::string render() const;
     };
 

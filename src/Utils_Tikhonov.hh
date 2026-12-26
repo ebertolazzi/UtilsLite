@@ -124,7 +124,7 @@ namespace Utils
    *
    * 3. **Generalized Tikhonov**: \f$ \bm{D} \neq \bm{I} \f$, \f$ \bm{c} \neq 0 \f$
    *    - Allows different regularization strengths per variable
-   *    - Centers regularization around prior estimate \bm{c}
+   *    - Centers regularization around prior estimate \f$ \bm{c} \f$
    *
    * ## Numerical Properties
    *
@@ -342,31 +342,58 @@ namespace Utils
       }
     }
 
-    /// @brief Get regularization parameter \f$ \lambda \f$
+    /**
+     * @brief Get regularization parameter \f$ \lambda \f$
+     * @return The value of \f$ \lambda \f$
+     */
     Scalar lambda() const { return m_lambda; }
 
-    /// @brief Get diagonal entries of regularization matrix \f$ D \f$
+    /**
+     * @brief Get diagonal entries of regularization matrix \f$ D \f$
+     * @return Vector of the diagonal entries (empty if \f$ D \f$ is the identity)
+     */
     Vector const & diagonal() const { return m_D; }
 
-    /// @brief Get center vector \f$ c \f$
+    /**
+     * @brief Get center vector \f$ c \f$
+     * @return The center vector (empty if \f$ c = 0 \f$)
+     */
     Vector const & center() const { return m_c; }
 
-    /// @brief Check if using non-identity diagonal regularization
+    /**
+     * @brief Check if using non-identity diagonal regularization
+     * @return true if a diagonal \f$ D \f$ was supplied
+     */
     bool uses_diagonal() const { return m_use_diag; }
 
-    /// @brief Check if using non-zero center vector
+    /**
+     * @brief Check if using non-zero center vector
+     * @return true if a center vector \f$ c \f$ was supplied
+     */
     bool has_center() const { return m_has_c; }
 
-    /// @brief Check if any regularization is active (\f$ \lambda > 0 \f$ or \f$ D \neq 0 \f$)
+    /**
+     * @brief Check if any regularization is active (\f$ \lambda > 0 \f$ or \f$ D \neq 0 \f$)
+     * @return true if regularization is active
+     */
     bool has_regularization() const { return m_has_reg; }
 
-    /// @brief Get number of rows \f$ m \f$ of matrix \f$ A \f$
+    /**
+     * @brief Get number of rows \f$ m \f$ of matrix \f$ A \f$
+     * @return Number of rows
+     */
     integer rows() const { return m_m; }
 
-    /// @brief Get number of columns \f$ n \f$ of matrix \f$ A \f$
+    /**
+     * @brief Get number of columns \f$ n \f$ of matrix \f$ A \f$
+     * @return Number of columns
+     */
     integer cols() const { return m_n; }
 
-    /// @brief Get numerical rank of factorized matrix (for diagnostics)
+    /**
+     * @brief Get numerical rank of factorized matrix (for diagnostics)
+     * @return Numerical rank reported by the QR factorization
+     */
     integer rank() const { return m_QR.rank(); }
   };
 
@@ -572,6 +599,9 @@ namespace Utils
      * @brief Convenience constructor with diagonal regularization and λ = 1
      *
      * Equivalent to `TikhonovSolver2(A, 1.0, D)`
+     *
+     * @param A Design matrix \f$ \bm{A} \in \mathbb{R}^{m \times n} \f$
+     * @param D Diagonal entries of \f$ \bm{D} \f$, \f$ D_i \ge 0 \f$
      */
     explicit TikhonovSolver2( Matrix const & A, Vector const & D ) : TikhonovSolver2( A, Scalar( 1 ), D ) {}
 
@@ -627,28 +657,52 @@ namespace Utils
       return sol.segment( m_m, m_n );
     }
 
-    /// @brief Get regularization parameter \f$ \lambda \f$
+    /**
+     * @brief Get regularization parameter \f$ \lambda \f$
+     * @return The value of \f$ \lambda \f$
+     */
     Scalar lambda() const { return m_lambda; }
 
-    /// @brief Get diagonal entries of \f$ D \f$
+    /**
+     * @brief Get the stored diagonal entries of \f$ D^2 \f$
+     * @return Vector of the squared diagonal entries (empty if \f$ D \f$ is the identity)
+     */
     Vector const & diagonal2() const { return m_D2; }
 
-    /// @brief Get center vector \f$ c \f$
+    /**
+     * @brief Get center vector \f$ c \f$
+     * @return The center vector (empty if \f$ c = 0 \f$)
+     */
     Vector const & center() const { return m_c; }
 
-    /// @brief Check if using non-identity diagonal D
+    /**
+     * @brief Check if using non-identity diagonal \f$ D \f$
+     * @return true if a diagonal \f$ D \f$ was supplied
+     */
     bool uses_diagonal() const { return m_use_diag; }
 
-    /// @brief Check if using non-zero center vector
+    /**
+     * @brief Check if using non-zero center vector
+     * @return true if a center vector \f$ c \f$ was supplied
+     */
     bool has_center() const { return m_has_c; }
 
-    /// @brief Check if any regularization active
+    /**
+     * @brief Check if any regularization is active
+     * @return true if regularization is active
+     */
     bool has_regularization() const { return m_has_reg; }
 
-    /// @brief Get number of rows \f$ m \f$ of A
+    /**
+     * @brief Get number of rows \f$ m \f$ of A
+     * @return Number of rows
+     */
     integer rows() const { return m_m; }
 
-    /// @brief Get number of columns \f$ n \f$ of A
+    /**
+     * @brief Get number of columns \f$ n \f$ of A
+     * @return Number of columns
+     */
     integer cols() const { return m_n; }
 
     /**
@@ -819,7 +873,12 @@ namespace Utils
       build_augmented_matrix();
     }
 
-    /// @brief Convenience constructor with D and λ = 1
+    /**
+     * @brief Convenience constructor with D and λ = 1
+     *
+     * @param A Sparse matrix \f$ \bm{A} \in \mathbb{R}^{m \times n} \f$
+     * @param D Diagonal entries of \f$ \bm{D} \f$ (must be non-negative)
+     */
     explicit SP_TikhonovSolver( SparseMatrix const & A, Vector const & D ) : SP_TikhonovSolver( A, Scalar( 1 ), D ) {}
 
     /**
@@ -859,14 +918,23 @@ namespace Utils
 
     /// @name Accessors
     /// @{
+    /*! \brief Get regularization parameter \f$ \lambda \f$ \return The value of \f$ \lambda \f$ */
     Scalar         lambda() const { return m_lambda; }
+    /*! \brief Get diagonal entries of \f$ D \f$ \return Vector of diagonal entries (empty if \f$ D \f$ is the identity) */
     Vector const & diagonal() const { return m_D; }
+    /*! \brief Get center vector \f$ c \f$ \return The center vector (empty if \f$ c = 0 \f$) */
     Vector const & center() const { return m_c; }
+    /*! \brief Check if a non-identity diagonal \f$ D \f$ is used \return true if a diagonal \f$ D \f$ was supplied */
     bool           uses_diagonal() const { return m_use_diag; }
+    /*! \brief Check if a center vector is used \return true if a center vector \f$ c \f$ was supplied */
     bool           has_center() const { return m_has_c; }
+    /*! \brief Check if any regularization is active \return true if regularization is active */
     bool           has_regularization() const { return m_has_reg; }
+    /*! \brief Get number of rows \f$ m \f$ of \f$ A \f$ \return Number of rows */
     integer        rows() const { return m_m; }
+    /*! \brief Get number of columns \f$ n \f$ of \f$ A \f$ \return Number of columns */
     integer        cols() const { return m_n; }
+    /*! \brief Get numerical rank of the factorized augmented matrix \return Numerical rank reported by the QR factorization */
     integer        rank() const { return m_QR.rank(); }
     /// @}
   };
@@ -1046,7 +1114,12 @@ namespace Utils
       build_and_factorize();
     }
 
-    /// @brief Convenience constructor with D and λ = 1
+    /**
+     * @brief Convenience constructor with D and λ = 1
+     *
+     * @param A Sparse matrix \f$ \bm{A} \in \mathbb{R}^{m \times n} \f$
+     * @param D Diagonal entries of \f$ \bm{D} \f$ (must be non-negative)
+     */
     explicit SP_TikhonovSolver2( SparseMatrix const & A, Vector const & D ) : SP_TikhonovSolver2( A, Scalar( 1 ), D ) {}
 
     /**
@@ -1091,15 +1164,25 @@ namespace Utils
 
     /// @name Accessors and Debug Methods
     /// @{
+    /*! \brief Get the KKT matrix (for debugging/testing) \return Reference to the assembled KKT matrix */
     SparseMatrix const & get_KKT() const { return m_KKT; }
+    /*! \brief Get regularization parameter \f$ \lambda \f$ \return The value of \f$ \lambda \f$ */
     Scalar               lambda() const { return m_lambda; }
+    /*! \brief Get the stored diagonal entries of \f$ D^2 \f$ \return Vector of squared diagonal entries (empty if \f$ D \f$ is the identity) */
     Vector const &       diagonal2() const { return m_D2; }
+    /*! \brief Get center vector \f$ c \f$ \return The center vector (empty if \f$ c = 0 \f$) */
     Vector const &       center() const { return m_c; }
+    /*! \brief Check if a non-identity diagonal \f$ D \f$ is used \return true if a diagonal \f$ D \f$ was supplied */
     bool                 uses_diagonal() const { return m_use_diag; }
+    /*! \brief Check if a center vector is used \return true if a center vector \f$ c \f$ was supplied */
     bool                 has_center() const { return m_has_c; }
+    /*! \brief Check if any regularization is active \return true if regularization is active */
     bool                 has_regularization() const { return m_has_reg; }
+    /*! \brief Check if the KKT matrix was factorized with LDLT \return true if LDLT is used, false if the LU fallback is used */
     bool                 uses_LDLT() const { return m_use_LDLT; }
+    /*! \brief Get number of rows \f$ m \f$ of \f$ A \f$ \return Number of rows */
     integer              rows() const { return m_m; }
+    /*! \brief Get number of columns \f$ n \f$ of \f$ A \f$ \return Number of columns */
     integer              cols() const { return m_n; }
     /// @}
   };

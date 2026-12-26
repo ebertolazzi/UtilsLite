@@ -48,21 +48,46 @@ namespace Utils
   template <typename Real = double> class Minimize_BBOX_NewtonCubic
   {
   public:
-    using Vec     = Utils::Vector<Real>;
-    using Mat     = Utils::Matrix<Real>;
-    using Options = Utils::Options<Real>;
-    using Result  = Utils::Result<Real>;
+    using Vec     = Utils::Vector<Real>;   //!< dense vector type
+    using Mat     = Utils::Matrix<Real>;   //!< dense matrix type
+    using Options = Utils::Options<Real>;  //!< solver options type
+    using Result  = Utils::Result<Real>;   //!< solver result type
 
+    /*!
+     * Construct a solver for problems of the given dimension with the given options.
+     * \param dimension Number of variables.
+     * \param options Solver options.
+     */
     explicit Minimize_BBOX_NewtonCubic( Eigen::Index dimension = 0, Options options = {} )
       : m_options( std::move( options ) )
     { resize( dimension ); }
 
+    /*!
+     * Mutable access to the solver options.
+     * \return Reference to the options.
+     */
     [[nodiscard]] Options &       options() noexcept { return m_options; }
+    /*!
+     * Read-only access to the solver options.
+     * \return Constant reference to the options.
+     */
     [[nodiscard]] Options const & options() const noexcept { return m_options; }
 
+    /*!
+     * Set all convergence tolerances (see Options::set_tolerances).
+     * \param tol Tolerance value.
+     */
     void set_tolerances( Real tol ) { m_options.set_tolerances( tol ); }
+    /*!
+     * Set the maximum number of iterations.
+     * \param n Maximum number of iterations.
+     */
     void set_max_iterations( int n ) { m_options.max_iterations = n; }
 
+    /*!
+     * Resize the internal work vectors and matrices.
+     * \param dimension Number of variables.
+     */
     void resize( Eigen::Index dimension )
     {
       m_x.resize( dimension );
@@ -76,6 +101,16 @@ namespace Utils
       m_shifted_hessian.resize( dimension, dimension );
     }
 
+    /*!
+     * Minimize the problem objective over the box [lower, upper].
+     *
+     * \tparam Problem Type satisfying `ProblemFor<Problem, Real>`.
+     * \param problem Object providing `objective`, `gradient` and `hessian`.
+     * \param x0 Initial point (projected onto the box before use).
+     * \param lower Lower bounds (may be -infinity).
+     * \param upper Upper bounds (may be +infinity).
+     * \return Solver result.
+     */
     template <typename Problem>
       requires ::Utils::ProblemFor<Problem, Real>
     Result solve(
@@ -93,6 +128,21 @@ namespace Utils
     }
 
 // --- unified lambda interface (dense Vector / Matrix) ---
+    /*!
+     * Minimize over the box [lower, upper] using three callables, wrapped
+     * with `make_problem`.
+     *
+     * \tparam Obj  Objective callable (`bool(x, f&)` or `Real(x)`).
+     * \tparam Grad Gradient callable (`bool(x, g)` or `void(x, g)`).
+     * \tparam Hess Hessian callable (`bool(x, H)` or `void(x, H)`).
+     * \param obj Objective callable.
+     * \param grad Gradient callable.
+     * \param hess Hessian callable.
+     * \param x0 Initial point (projected onto the box before use).
+     * \param lower Lower bounds (may be -infinity).
+     * \param upper Upper bounds (may be +infinity).
+     * \return Solver result.
+     */
     template <typename Obj, typename Grad, typename Hess> Result solve(
       Obj &&                      obj,
       Grad &&                     grad,

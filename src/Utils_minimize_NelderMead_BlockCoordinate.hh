@@ -48,20 +48,33 @@ namespace Utils
   template <typename Scalar = double> class NelderMead_BlockCoordinate
   {
   public:
+    //! Integer (index) type.
     using integer  = Eigen::Index;
+    //! Dense column vector type.
     using Vector   = Eigen::Matrix<Scalar, Eigen::Dynamic, 1>;
+    //! Objective function type: it receives the full vector of variables and returns the function value.
     using Callback = std::function<Scalar( Vector const & )>;
 
+    //! Options of the block coordinate solver.
     struct Options
     {
+      //! Number of variables optimized together in each block.
       integer block_size               = 10;
+      //! Maximum number of outer (block) iterations.
       integer max_outer_iterations     = 100;
+      //! Maximum number of Nelder-Mead iterations for each block.
       integer max_inner_iterations     = 1000;
+      //! Maximum number of function evaluations.
       integer max_function_evaluations = 100000;
+      //! Minimum improvement of the objective in a block step; the algorithm stops after two full cycles of blocks without larger improvement.
       Scalar  tolerance                = 1e-6;
+      //! Verbosity flag (the printing is controlled by \c verbosity_level).
       bool    verbose                  = true;
+      //! Verbosity level: 0 quiet, 1 outer statistics, 2 inner progress, 3 detailed.
       integer verbosity_level          = 1;  // 0: quiet, 1: outer stats, 2: inner progress, 3: detailed
+      //! Frequency (in iterations) of the progress output of the inner solver.
       integer inner_progress_frequency = 10;
+      //! Options of the inner Nelder-Mead solver used for each block.
       typename NelderMead_classic<Scalar>::Options sub_options;
     };
 
@@ -193,15 +206,22 @@ namespace Utils
     }
 
   public:
+    //! Construct the solver.
+    //! \param opts Solver options.
     explicit NelderMead_BlockCoordinate( Options const & opts = Options() ) : m_options( opts )
     { m_solver.set_options( m_options.sub_options ); }
 
+    //! Set the options of the inner Nelder-Mead solver.
+    //! \param sopts Inner solver options.
     void set_sub_options( typename NelderMead_classic<Scalar>::Options const & sopts )
     {
       m_options.sub_options = sopts;
       m_solver.set_options( sopts );
     }
 
+    //! Set box constraints on the variables and enable their use.
+    //! \param l Vector of lower bounds.
+    //! \param u Vector of upper bounds.
     void set_bounds( Vector const & l, Vector const & u )
     {
       m_lower      = l;
@@ -211,7 +231,7 @@ namespace Utils
 
     /**
      * @brief Main optimization routine for block coordinate descent
-     * @param x Initial point (updated in-place)
+     * @param x Initial point (passed by value; the result is available through get_solution())
      * @param global_callback Objective function
      * @return true if optimization succeeded
      *
@@ -418,15 +438,35 @@ namespace Utils
     }
 
     // Access methods for results
+    //! Solution computed by the last run.
+    //! \return Copy of the solution vector.
     Vector             get_solution() const { return m_solution; }
+    //! Function value at the end of the last run.
+    //! \return Final function value.
     Scalar             get_final_function_value() const { return m_final_function_value; }
+    //! Function value at the starting point.
+    //! \return Initial function value.
     Scalar             get_initial_function_value() const { return m_initial_function_value; }
+    //! Termination status of the last run.
+    //! \return Final status.
     NelderMead::Status get_status() const { return m_status; }
+    //! Number of outer iterations of the last run.
+    //! \return Outer iteration count.
     integer            get_outer_iterations() const { return m_outer_iterations; }
+    //! Total number of inner Nelder-Mead iterations of the last run.
+    //! \return Inner iteration count.
     integer            get_inner_iterations() const { return m_inner_iterations; }
+    //! Total number of iterations of the last run (outer plus inner).
+    //! \return Total iteration count.
     integer            get_total_iterations() const { return m_total_iterations; }
+    //! Number of function evaluations at the outer level (initial evaluation).
+    //! \return Outer evaluation count.
     integer            get_outer_evaluations() const { return m_outer_evaluations; }
+    //! Number of function evaluations performed by the inner solver.
+    //! \return Inner evaluation count.
     integer            get_inner_evaluations() const { return m_inner_evaluations; }
+    //! Total number of function evaluations of the last run.
+    //! \return Total evaluation count.
     integer            get_total_evaluations() const { return m_total_evaluations; }
   };
 }  // namespace Utils

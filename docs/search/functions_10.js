@@ -1,7 +1,0 @@
-var searchData=
-[
-  ['qp_5fsolves_0',['qp_solves',['../d7/d62/class_utils_1_1_s_q_p__minimizer.html#a1e937f899a4daf2cf07d58d3c0f61892',1,'Utils::SQP_minimizer']]],
-  ['quadratic_5fmodel_1',['quadratic_model',['../d4/d18/namespace_utils_1_1_t_r_o_n__details_1_1detail.html#a0580a07e9a295e7fe1935cc1cfe52887',1,'Utils::TRON_details::detail']]],
-  ['quaternion_2',['Quaternion',['../df/d85/class_utils_1_1_quaternion.html#aaff804352b84cf9bd3583704b4a9da31',1,'Utils::Quaternion::Quaternion()'],['../df/d85/class_utils_1_1_quaternion.html#a6c9f544b292d6b5a8dbe119cb6f7a159',1,'Utils::Quaternion::Quaternion(real_type a, real_type b, real_type c, real_type d)'],['../df/d85/class_utils_1_1_quaternion.html#ae731a762b694ecaf806b8f385e06b626',1,'Utils::Quaternion::Quaternion(const real_type q[4])'],['../df/d85/class_utils_1_1_quaternion.html#ab6d7573b9e9353e8ffc75dcb7fa93d8e',1,'Utils::Quaternion::Quaternion(const Quaternion &amp;other)=default'],['../df/d85/class_utils_1_1_quaternion.html#af271b17f0f5247cc642301033985b836',1,'Utils::Quaternion::Quaternion(Quaternion &amp;&amp;other)=default']]],
-  ['queue_3',['Queue',['../d1/dd3/class_utils_1_1tp_1_1_queue.html#a81f3c350df873f8152f09a8d374aacb9',1,'Utils::tp::Queue::Queue(Queue const &amp;)=delete'],['../d1/dd3/class_utils_1_1tp_1_1_queue.html#a36077177869f4cd2ae4503b618d7d040',1,'Utils::tp::Queue::Queue(Queue &amp;&amp;)=delete'],['../d1/dd3/class_utils_1_1tp_1_1_queue.html#a129468ddbca6410c8bd482f67aa9bfc6',1,'Utils::tp::Queue::Queue(unsigned capacity)']]]
-];

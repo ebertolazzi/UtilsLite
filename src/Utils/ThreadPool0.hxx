@@ -65,6 +65,8 @@ namespace Utils
     //!  of threads, although it does not actually create any threads.
     //!  The specified number is ignored.
     //!
+    //!  \param n Number of threads (stored and returned by thread_count()).
+    //!
     explicit ThreadPool0( unsigned n ) : ThreadPoolBase(), n_thread{ n } {}
 
     //! Destructor.
@@ -106,6 +108,10 @@ namespace Utils
     //!
     static char const * Name() { return "ThreadPool0 (fake thread)"; }
 
+    //! Name of the thread pool, same as Name().
+    //!
+    //! \return A string describing the type of thread pool.
+    //!
     char const * name() const override { return Name(); }
   };
 

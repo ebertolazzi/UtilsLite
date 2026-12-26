@@ -149,12 +149,18 @@ namespace Utils
      will be set to the function value at the solution.
   */
 
+  //! BOBYQA (Bound Optimization BY Quadratic Approximation) derivative-free minimizer, translated from Powell's Fortran implementation.
+  //! \tparam Scalar Floating point type of the problem data.
   template <typename Scalar> class BOBYQA_minimizer
   {
   public:
+    //! Integer (index) type.
     using integer = Eigen::Index;
+    //! Dense column vector type.
     using Vector  = Eigen::Matrix<Scalar, Eigen::Dynamic, 1>;
+    //! Dense integer vector type.
     using VectorI = Eigen::Matrix<integer, Eigen::Dynamic, 1>;
+    //! Dense matrix type.
     using Matrix  = Eigen::Matrix<Scalar, Eigen::Dynamic, Eigen::Dynamic>;
 
     /* Prototype of the objective function assumed by the BOBYQA routine.  The
@@ -162,8 +168,10 @@ namespace Utils
        number of variables and DATA is anything needed by the function (unused by
        BOBYQA itself). */
 
+    //! Objective function type: it receives the vector of variables and returns the function value.
     using bobyqa_objfun = std::function<Scalar( Vector const & x )>;
 
+    //! Termination status of the algorithm.
     using Status = enum class Status : int
     {
       BOBYQA_SUCCESS              = 0,   // algorithm converged
@@ -174,6 +182,9 @@ namespace Utils
       BOBYQA_STEP_FAILED          = -5   // a trust region step has failed to reduce Q
     };
 
+    //! Convert a status to a description string.
+    //! \param status Status value.
+    //! \return Description of the status.
     static string to_string( Status status )
     {
       switch ( status )
@@ -277,12 +288,19 @@ namespace Utils
     static bool   is_zero( Scalar const x ) { return std::abs( x ) < 1e-20; }
 
   public:
+    //! Set the initial and final values of the trust region radius.
+    //! \param beg Initial radius (RHOBEG), it must be positive.
+    //! \param end Final radius (RHOEND), positive and not larger than \c beg.
     void set_rho( Scalar beg, Scalar end )
     {
       m_rhobeg = beg;
       m_rhoend = end;
     }
+    //! Set the verbosity (print) level.
+    //! \param v Print level (0 no output, 1 output only at return, 2 and 3 progressively more output).
     void set_verbosity( integer v ) { m_print_level = v; }
+    //! Set the maximum number of function evaluations.
+    //! \param m Maximum number of evaluations.
     void set_maxfun( integer m ) { m_max_f_eval = m; }
 
   private:
@@ -346,6 +364,9 @@ namespace Utils
 
   public:
     // Debug accessor to validate BMAT symmetry post-update (used by tests)
+    //! Check the symmetry of the BMAT block of the internal matrix \c B after an update (used by tests).
+    //! \param tol Absolute tolerance on the asymmetry.
+    //! \return true if the block is symmetric within \c tol.
     bool debug_check_bmat_symmetry( Scalar tol = Scalar( 1e-12 ) ) const
     {
       for ( integer j = 0; j < m_nv; ++j )
@@ -360,6 +381,9 @@ namespace Utils
     }
 
     // Test and debug helpers (initialize internal sizes and set/get internals)
+    //! Initialize the internal sizes and storage used by update() (test and debug helper).
+    //! \param n   Number of variables.
+    //! \param npt Number of interpolation points.
     void debug_init( integer n, integer npt )
     {
       m_nv   = n;
@@ -382,21 +406,50 @@ namespace Utils
       m_HQ.setZero();
     }
 
+    //! Set the internal matrix \c B (test and debug helper).
+    //! \param B New matrix.
     void    debug_set_B( Matrix const & B ) { m_B = B; }
+    //! Set the internal matrix \c Z (test and debug helper).
+    //! \param Z New matrix.
     void    debug_set_Z( Matrix const & Z ) { m_Z = Z; }
+    //! Set the internal vector \c vlag (test and debug helper).
+    //! \param vlag New vector.
     void    debug_set_vlag( Vector const & vlag ) { m_v_lag = vlag; }
+    //! Set the internal vector \c pq (test and debug helper).
+    //! \param pq New vector.
     void    debug_set_pq( Vector const & pq ) { m_pq = pq; }
+    //! Set the internal index \c knew (test and debug helper).
+    //! \param knew New value.
     void    debug_set_knew( integer knew ) { m_knew = knew; }
+    //! Set the internal value \c denom (test and debug helper).
+    //! \param denom New value.
     void    debug_set_denom( Scalar denom ) { m_denom = denom; }
+    //! Set the internal value \c beta (test and debug helper).
+    //! \param beta New value.
     void    debug_set_beta( Scalar beta ) { m_beta = beta; }
+    //! Get the internal matrix \c B (test and debug helper).
+    //! \return Copy of the matrix.
     Matrix  debug_B() const { return m_B; }
+    //! Get the internal matrix \c Z (test and debug helper).
+    //! \return Copy of the matrix.
     Matrix  debug_Z() const { return m_Z; }
+    //! Get the internal vector \c vlag (test and debug helper).
+    //! \return Copy of the vector.
     Vector  debug_vlag() const { return m_v_lag; }
+    //! Get the internal vector \c pq (test and debug helper).
+    //! \return Copy of the vector.
     Vector  debug_pq() const { return m_pq; }
+    //! Get the internal index \c knew (test and debug helper).
+    //! \return Current value.
     integer debug_knew() const { return m_knew; }
+    //! Get the internal value \c denom (test and debug helper).
+    //! \return Current value.
     Scalar  debug_denom() const { return m_denom; }
+    //! Get the internal value \c beta (test and debug helper).
+    //! \return Current value.
     Scalar  debug_beta() const { return m_beta; }
     // Execute the private update() method for testing
+    //! Execute the private update() method (test and debug helper).
     void debug_update() { update(); }
 
     Status minimize(
@@ -419,7 +472,7 @@ namespace Utils
    * @tparam Scalar Floating point type (e.g., double, float)
    * @param N Dimension of the problem (number of variables)
    * @param NPT Number of interpolation points (must satisfy N+2 ≤ NPT ≤ (N+1)(N+2)/2)
-   * @param objfun Objective function to minimize
+   * @param fun Objective function to minimize
    * @param[in,out] X On input: initial guess. On output: final solution.
    * @param XL Vector of lower bounds
    * @param XU Vector of upper bounds
@@ -2520,7 +2573,7 @@ namespace Utils
   }
 
   /**
-   * @file trsbox.hpp
+   * @file Utils_minimize_BOBYQA.hh
    * @brief Trust region subproblem solver for BOBYQA algorithm
    * @details Implements the truncated conjugate gradient method with bound constraints
    * @author Translated from Powell's Fortran implementation

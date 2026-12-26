@@ -49,35 +49,59 @@ namespace Utils
   // - Easy integration with existing codebases
   // =============================================================================
 
+  //! Differential Evolution global optimizer (header-only) with several mutation strategies, bound handling,
+  //! optional parameter adaptation (JADE/SHADE style), population reduction (L-SHADE style), archive and local search.
+  //! The population is stored by columns: each individual is a column of a Dim x NP matrix.
+  //! \tparam RealType Floating point type of the problem data.
   template <typename RealType = double> class DifferentialEvolution
   {
   public:
+    //! Integer (index) type.
     using integer   = Eigen::Index;
+    //! Floating point type of the problem data.
     using real_type = RealType;
+    //! Dense column vector type.
     using Vector    = Eigen::Matrix<real_type, Eigen::Dynamic, 1>;
+    //! Dense matrix type.
     using Matrix    = Eigen::Matrix<real_type, Eigen::Dynamic, Eigen::Dynamic>;
 
     // Mutation strategies
+    //! Mutation strategy.
     enum Strategy
     {
+      //! DE/rand/1.
       RAND_1                        = 1,  // DE/rand/1
+      //! DE/best/1.
       BEST_1                        = 2,  // DE/best/1
+      //! DE/rand-to-best/1.
       RAND_TO_BEST_1                = 3,  // DE/rand-to-best/1
+      //! DE/best/2.
       BEST_2                        = 4,  // DE/best/2
+      //! DE/rand/2.
       RAND_2                        = 5,  // DE/rand/2
+      //! DE/rand/1 with dither.
       RAND_1_DITHER                 = 6,  // DE/rand/1 with dither
+      //! Either-or algorithm.
       EITHER_OR                     = 7,  // Either-or algorithm
+      //! DE/current-to-pbest/1 (JADE).
       CURRENT_TO_PBEST              = 8,  // DE/current-to-pbest/1 (JADE)
+      //! DE/current-to-pbest/1 with archive (JADE with archive).
       CURRENT_TO_PBEST_WITH_ARCHIVE = 9   // JADE with archive
     };
 
     // Constraint handling methods
+    //! Method used to bring back into the bounds a component of a trial vector that violates them.
     enum ConstraintMethod
     {
+      //! The component is re-sampled between the violated bound and the original value of the parent.
       BOUNCE_BACK      = 1,
+      //! The component is clamped to the violated bound.
       CLAMPING         = 2,
+      //! The component is re-sampled uniformly inside the bounds.
       RANDOM_REINIT    = 3,
+      //! The component is mapped through an arcsine/sine transform with a small random perturbation.
       COSINE_TRANSFORM = 4,
+      //! Bounce-back for the first half of the components, uniform re-sampling for the second half.
       HYBRID           = 5
     };
 
@@ -481,6 +505,8 @@ namespace Utils
       m_initial_population_size = m_population_size;
     }
 
+    //! Construct the optimizer for a problem of given dimension.
+    //! \param dimension Number of variables.
     explicit DifferentialEvolution( integer dimension ) : m_dimension( dimension )
     {
       std::random_device rd;
@@ -492,22 +518,37 @@ namespace Utils
     // Parameter setters
     // =========================================================================
 
+    //! Set the number of variables.
+    //! \param dim Number of variables.
     void set_dimension( integer dim ) { m_dimension = dim; }
 
+    //! Set the population size (at least 5).
+    //! \param np Population size.
     void set_population_size( integer np )
     {
       m_population_size         = std::max( np, static_cast<integer>( 5 ) );
       m_initial_population_size = m_population_size;
     }
 
+    //! Set the maximum number of iterations (generations).
+    //! \param max_iter Maximum number of iterations.
     void set_max_iterations( integer max_iter ) { m_max_iterations = max_iter; }
 
+    //! Set the mutation strategy.
+    //! \param strategy Mutation strategy.
     void set_strategy( Strategy strategy ) { m_strategy = strategy; }
 
+    //! Set the differential weight (clamped to [0,2]).
+    //! \param F Differential weight.
     void set_weight( real_type F ) { m_weight = std::clamp( F, real_type( 0.0 ), real_type( 2.0 ) ); }
 
+    //! Set the crossover rate (clamped to [0,1]).
+    //! \param CR Crossover rate.
     void set_crossover_rate( real_type CR ) { m_crossover_rate = std::clamp( CR, real_type( 0.0 ), real_type( 1.0 ) ); }
 
+    //! Set the box constraints; their size must match the dimension.
+    //! \param lower Vector of lower bounds.
+    //! \param upper Vector of upper bounds.
     void set_bounds( const Vector & lower, const Vector & upper )
     {
       if ( lower.size() != m_dimension || upper.size() != m_dimension )
@@ -519,24 +560,41 @@ namespace Utils
       m_use_bounds   = true;
     }
 
+    //! Select the method used to enforce the bounds.
+    //! \param method Constraint handling method.
     void set_constraint_method( ConstraintMethod method ) { m_constraint_method = method; }
 
+    //! Set the tolerance used by the stagnation test.
+    //! \param tol Tolerance.
     void set_tolerance( real_type tol ) { m_tolerance = tol; }
 
+    //! Set the target value: the iterations stop when the best fitness is not larger than it.
+    //! \param vtr Target value.
     void set_value_to_reach( real_type vtr ) { m_value_to_reach = vtr; }
 
+    //! Enable or disable the progress output.
+    //! \param verbose If true print the progress.
     void set_verbose( bool verbose ) { m_verbose = verbose; }
 
+    //! Set the interval (in iterations) between progress outputs.
+    //! \param interval Interval in iterations.
     void set_print_interval( integer interval ) { m_print_interval = interval; }
 
+    //! Seed the random number generator.
+    //! \param seed Seed value.
     void set_seed( unsigned int seed ) { m_random_engine.seed( seed ); }
 
+    //! Set the range of the differential weight for the dither strategy.
+    //! \param min Minimum value.
+    //! \param max Maximum value.
     void set_dither_range( real_type min, real_type max )
     {
       m_dither_min = min;
       m_dither_max = max;
     }
 
+    //! Enable or disable the parameter adaptation (JADE/SHADE style).
+    //! \param enable If true enable the feature.
     void enable_parameter_adaptation( bool enable = true )
     {
       m_use_parameter_adaptation = enable;
@@ -547,25 +605,41 @@ namespace Utils
       }
     }
 
+    //! Enable or disable the population size reduction (L-SHADE style).
+    //! \param enable If true enable the feature.
     void enable_population_reduction( bool enable = true ) { m_use_population_reduction = enable; }
 
+    //! Enable or disable the archive of replaced individuals.
+    //! \param enable If true enable the feature.
     void enable_archive( bool enable = true )
     {
       m_use_archive = enable;
       if ( enable ) { m_archive.resize( m_dimension, m_archive_capacity ); }
     }
 
+    //! Enable or disable the parallel evaluation of the population.
+    //! \param enable If true enable the feature.
     void enable_parallel_evaluation( bool enable = true ) { m_enable_parallel = enable; }
 
+    //! Enable or disable the local search applied near convergence.
+    //! \param enable If true enable the feature.
     void enable_local_search( bool enable = true ) { m_use_local_search = enable; }
 
+    //! Enable or disable the fitness cache.
+    //! \param enable If true enable the feature.
     void enable_fitness_cache( bool enable = true ) { m_use_cache = enable; }
 
+    //! Set the population diversity below which the algorithm is considered converged.
+    //! \param threshold Diversity threshold.
     void set_diversity_threshold( real_type threshold ) { m_diversity_threshold = threshold; }
 
+    //! Set a callback called at the end of each iteration.
+    //! \param callback Function receiving the iteration number and the best fitness.
     void set_iteration_callback( std::function<void( integer, real_type )> callback )
     { m_iteration_callback = callback; }
 
+    //! Set a callback called each time a new best solution is found.
+    //! \param callback Function receiving the new best solution and its fitness.
     void set_new_best_callback( std::function<void( const Vector &, real_type )> callback )
     { m_new_best_callback = callback; }
 
@@ -573,21 +647,46 @@ namespace Utils
     // Getters
     // =========================================================================
 
+    //! Number of variables.
+    //! \return Problem dimension.
     integer                        get_dimension() const { return m_dimension; }
+    //! Current population size.
+    //! \return Population size.
     integer                        get_population_size() const { return m_population_size; }
+    //! Current iteration.
+    //! \return Iteration index.
     integer                        get_iteration() const { return m_current_iteration; }
+    //! Number of objective function evaluations.
+    //! \return Evaluation count.
     integer                        get_function_evaluations() const { return m_function_evaluations.load(); }
+    //! Best solution found.
+    //! \return Reference to the best solution.
     const Vector &                 get_best_solution() const { return m_best_solution; }
+    //! Best fitness found.
+    //! \return Best objective value.
     real_type                      get_best_fitness() const { return m_best_fitness; }
+    //! Convergence flag of the last run.
+    //! \return true if the last run converged.
     bool                           has_converged() const { return m_converged; }
+    //! Reason of the termination of the last run.
+    //! \return Reference to the convergence reason string.
     const std::string &            get_convergence_reason() const { return m_convergence_reason; }
+    //! History of the best fitness, one entry per iteration.
+    //! \return Reference to the history vector.
     const std::vector<real_type> & get_best_history() const { return m_best_history; }
+    //! Current population diversity.
+    //! \return Diversity measure of the population.
     real_type                      get_diversity() const { return calculate_diversity(); }
 
     // =========================================================================
     // Core algorithm
     // =========================================================================
 
+    //! Run the optimization.
+    //! \tparam ObjectiveFunction Callable taking a const Vector reference and returning the objective value.
+    //! \param objective Objective function to be minimized.
+    //! \param result    [out] Best solution found.
+    //! \return true if the algorithm converged (target reached, stagnation or low diversity), false otherwise.
     template <typename ObjectiveFunction> bool minimize( ObjectiveFunction && objective, Vector & result )
     {
       // Reset state
@@ -691,6 +790,10 @@ namespace Utils
       return m_converged;
     }
 
+    //! Run the optimization and discard the solution vector (use get_best_solution() to read it).
+    //! \tparam ObjectiveFunction Callable taking a const Vector reference and returning the objective value.
+    //! \param objective Objective function to be minimized.
+    //! \return true if the algorithm converged, false otherwise.
     template <typename ObjectiveFunction> bool minimize( ObjectiveFunction && objective )
     {
       Vector result( m_dimension );
@@ -698,8 +801,14 @@ namespace Utils
     }
 
     // Benchmark functions for testing
+    //! Sphere benchmark function \f$ \sum x_i^2 \f$.
+    //! \param x Point.
+    //! \return Function value.
     static real_type sphere_function( const Vector & x ) { return x.squaredNorm(); }
 
+    //! Rastrigin benchmark function.
+    //! \param x Point.
+    //! \return Function value.
     static real_type rastrigin_function( const Vector & x )
     {
       const real_type A   = 10.0;
@@ -708,6 +817,9 @@ namespace Utils
       return sum;
     }
 
+    //! Rosenbrock benchmark function.
+    //! \param x Point.
+    //! \return Function value.
     static real_type rosenbrock_function( const Vector & x )
     {
       real_type sum = 0.0;

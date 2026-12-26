@@ -118,7 +118,7 @@ namespace Utils
     //!
     //! \brief Executes a task in the thread pool.
     //!
-    //! \param job The function to be executed.
+    //! \param fun The function to be executed.
     //!
     void exec( FUN && fun ) override
     {
@@ -130,6 +130,7 @@ namespace Utils
       m_job_available_var.notify_one();
     }
 
+    //! Wait until all the queued jobs have been completed.
     void wait() override
     {
       std::unique_lock<std::mutex> lock( m_wait_mutex );
@@ -143,8 +144,16 @@ namespace Utils
     //!
     unsigned thread_count() const override { return unsigned( m_threads.size() ); }
 
-    static char const * Name() { return "ThreadPool2"; }  //!< Returns the name of the thread pool
+    //! Name of the thread pool (static version).
+    /*!
+     * \return A string describing the type of thread pool.
+     */
+    static char const * Name() { return "ThreadPool2"; }
 
+    //! Name of the thread pool.
+    /*!
+     * \return A string describing the type of thread pool.
+     */
     char const * name() const override { return Name(); }
   };
 

@@ -45,9 +45,16 @@
 namespace Utils
 {
 
+  //! Thread pool based on `Eigen::ThreadPool`.
+  /*!
+   * The number of pending jobs is counted with an atomic counter; wait() spins
+   * (yielding the CPU) until it reaches zero.  Exceptions thrown by a job are
+   * caught and ignored.
+   */
   class ThreadPoolEigen : public ThreadPoolBase
   {
   public:
+    //! Type of the jobs accepted by the pool.
     using FUN = ThreadPoolBase::FUN;
 
   private:
@@ -56,6 +63,10 @@ namespace Utils
     unsigned            m_nthread;
 
   public:
+    //! Construct the pool.
+    /*!
+     * \param nthread Number of worker threads (at least one is always created).
+     */
     explicit ThreadPoolEigen( unsigned nthread )
       : m_pool( int( check_nthread( nthread ) ) ), m_pending( 0 ), m_nthread( check_nthread( nthread ) )
     {
@@ -63,12 +74,28 @@ namespace Utils
 
     virtual ~ThreadPoolEigen() override { wait(); }
 
+    //! Name of the thread pool (static version).
+    /*!
+     * \return A string describing the type of thread pool.
+     */
     static char const * Name() { return "ThreadPoolEigen"; }
 
+    //! Name of the thread pool.
+    /*!
+     * \return A string describing the type of thread pool.
+     */
     char const * name() const override { return Name(); }
 
+    //! Number of worker threads of the pool.
+    /*!
+     * \return Number of workers.
+     */
     unsigned thread_count() const override { return m_nthread; }
 
+    //! Submit a job to the pool.
+    /*!
+     * \param fun Function to be executed by a worker thread.
+     */
     void exec( FUN && fun ) override
     {
       m_pending.fetch_add( 1, std::memory_order_relaxed );
@@ -88,6 +115,7 @@ namespace Utils
         } );
     }
 
+    //! Wait (spinning) until all the submitted jobs have been completed.
     void wait() override
     {
       while ( m_pending.load( std::memory_order_acquire ) != 0 ) { std::this_thread::yield(); }

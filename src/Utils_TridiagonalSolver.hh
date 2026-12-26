@@ -31,14 +31,28 @@
 namespace Utils
 {
 
+  /*!
+   * \brief Solver for scalar tridiagonal linear systems (Thomas algorithm)
+   *
+   * Solves \f$ T x = r \f$ where \f$ T \f$ is an \f$ n \times n \f$ tridiagonal matrix given by its
+   * sub-diagonal \c a (size \f$ n-1 \f$), diagonal \c b (size \f$ n \f$) and super-diagonal \c c
+   * (size \f$ n-1 \f$): \f$ T_{i+1,i} = a_i \f$, \f$ T_{i,i} = b_i \f$, \f$ T_{i,i+1} = c_i \f$.
+   * The factorization stores only the modified super-diagonal; no pivoting is performed.
+   * Cyclic (periodic) systems are solved with the Sherman-Morrison formula.
+   *
+   * \tparam Scalar Scalar type (e.g. float, double)
+   */
   // ===========================================================================
   // SOLUTORE TRIDIAGONALE SCALARE
   // ===========================================================================
   template <typename Scalar> class TridiagonalSolver
   {
   public:
+    //! Dynamic-size column vector of Scalar
     using VecS    = Eigen::Matrix<Scalar, Eigen::Dynamic, 1>;
+    //! Dynamic-size matrix of Scalar
     using MatB    = Eigen::Matrix<Scalar, Eigen::Dynamic, Eigen::Dynamic>;
+    //! Integer (index) type
     using integer = Eigen::Index;
 
   private:
@@ -49,8 +63,16 @@ namespace Utils
   public:
     TridiagonalSolver() noexcept {}
 
+    /*!
+     * \brief Construct the solver and allocate workspace for a system of size \c n_
+     * \param n_ Order of the tridiagonal system
+     */
     explicit TridiagonalSolver( integer n_ ) { resize( n_ ); }
 
+    /*!
+     * \brief Resize the solver workspace
+     * \param n_ Order of the tridiagonal system
+     */
     void resize( integer n_ )
     {
       m_size = n_;
@@ -61,12 +83,28 @@ namespace Utils
       }
     }
 
+    /*!
+     * \brief Order of the system
+     * \return The size \f$ n \f$ set by the last resize
+     */
     integer size() const noexcept { return m_size; }
 
     /*============================================================
       FACTORIZATION - OTTIMIZZATA
     ============================================================*/
 
+    /*!
+     * \brief Factorize the tridiagonal matrix
+     *
+     * Computes and stores the modified super-diagonal used by the solve functions.
+     *
+     * \tparam DerivedA Eigen vector expression type of the sub-diagonal
+     * \tparam DerivedB Eigen vector expression type of the diagonal
+     * \tparam DerivedC Eigen vector expression type of the super-diagonal
+     * \param a Sub-diagonal (size \f$ n-1 \f$)
+     * \param b Diagonal (size \f$ n \f$)
+     * \param c Super-diagonal (size \f$ n-1 \f$)
+     */
     // Versione template unica - nessun overload
     template <typename DerivedA, typename DerivedB, typename DerivedC> void factorize(
       const Eigen::DenseBase<DerivedA> & a,
@@ -99,6 +137,20 @@ namespace Utils
       SOLVE - OTTIMIZZATA
     ============================================================*/
 
+    /*!
+     * \brief Solve the system using the stored factorization
+     *
+     * factorize() must have been called with the same matrix.
+     *
+     * \tparam DerivedA Eigen vector expression type of the sub-diagonal
+     * \tparam DerivedB Eigen vector expression type of the diagonal
+     * \tparam DerivedRHS Eigen vector expression type of the right-hand side
+     * \tparam DerivedX Eigen vector type of the solution
+     * \param a Sub-diagonal (size \f$ n-1 \f$)
+     * \param b Diagonal (size \f$ n \f$)
+     * \param rhs Right-hand side (size \f$ n \f$)
+     * \param x Solution (resized to \f$ n \f$)
+     */
     // Versione template unica - nessun overload
     template <typename DerivedA, typename DerivedB, typename DerivedRHS, typename DerivedX> void solve(
       const Eigen::DenseBase<DerivedA> &   a,
@@ -141,6 +193,18 @@ namespace Utils
       for ( integer i = m_size - 2; i >= 0; --i ) { x_data[i] = dprime_data[i] - cprime_data[i] * x_data[i + 1]; }
     }
 
+    /*!
+     * \brief Solve the system in place, overwriting the right-hand side with the solution
+     *
+     * factorize() must have been called with the same matrix.
+     *
+     * \tparam DerivedA Eigen vector expression type of the sub-diagonal
+     * \tparam DerivedB Eigen vector expression type of the diagonal
+     * \tparam DerivedRHS Eigen vector type of the right-hand side
+     * \param a Sub-diagonal (size \f$ n-1 \f$)
+     * \param b Diagonal (size \f$ n \f$)
+     * \param rhs Right-hand side on input, solution on output
+     */
     // Versione che risolve in-place sovrascrivendo il RHS
     template <typename DerivedA, typename DerivedB, typename DerivedRHS> void solve_inplace(
       const Eigen::DenseBase<DerivedA> & a,
@@ -181,6 +245,17 @@ namespace Utils
       for ( integer i = m_size - 2; i >= 0; --i ) { rhs_data[i] = dprime_data[i] - cprime_data[i] * rhs_data[i + 1]; }
     }
 
+    /*!
+     * \brief Solve the system and return the solution
+     *
+     * \tparam DerivedA Eigen vector expression type of the sub-diagonal
+     * \tparam DerivedB Eigen vector expression type of the diagonal
+     * \tparam DerivedRHS Eigen vector expression type of the right-hand side
+     * \param a Sub-diagonal (size \f$ n-1 \f$)
+     * \param b Diagonal (size \f$ n \f$)
+     * \param rhs Right-hand side (size \f$ n \f$)
+     * \return The solution vector
+     */
     // Versione che restituisce la soluzione
     template <typename DerivedA, typename DerivedB, typename DerivedRHS> VecS solve(
       const Eigen::DenseBase<DerivedA> &   a,
@@ -192,6 +267,18 @@ namespace Utils
       return x;
     }
 
+    /*!
+     * \brief Solve the system for several right-hand sides (one per column)
+     *
+     * \tparam DerivedA Eigen vector expression type of the sub-diagonal
+     * \tparam DerivedB Eigen vector expression type of the diagonal
+     * \tparam DerivedRHS Eigen matrix expression type of the right-hand sides
+     * \tparam DerivedX Eigen matrix type of the solutions
+     * \param a Sub-diagonal (size \f$ n-1 \f$)
+     * \param b Diagonal (size \f$ n \f$)
+     * \param RHS Right-hand sides, one per column (\f$ n \times k \f$)
+     * \param X Solutions, one per column (resized to \f$ n \times k \f$)
+     */
     // Batch solve ottimizzato con pre-allocazione
     template <typename DerivedA, typename DerivedB, typename DerivedRHS, typename DerivedX> void solve_batch(
       const Eigen::DenseBase<DerivedA> &   a,
@@ -213,6 +300,16 @@ namespace Utils
       }
     }
 
+    /*!
+     * \brief Solve the system in place for several right-hand sides (one per column)
+     *
+     * \tparam DerivedA Eigen vector expression type of the sub-diagonal
+     * \tparam DerivedB Eigen vector expression type of the diagonal
+     * \tparam DerivedX Eigen matrix type of the right-hand sides/solutions
+     * \param a Sub-diagonal (size \f$ n-1 \f$)
+     * \param b Diagonal (size \f$ n \f$)
+     * \param X Right-hand sides on input, solutions on output (one per column)
+     */
     // Batch solve in-place
     template <typename DerivedA, typename DerivedB, typename DerivedX> void solve_batch_inplace(
       const Eigen::DenseBase<DerivedA> & a,
@@ -229,6 +326,17 @@ namespace Utils
       }
     }
 
+    /*!
+     * \brief Solve the system for several right-hand sides and return the solutions
+     *
+     * \tparam DerivedA Eigen vector expression type of the sub-diagonal
+     * \tparam DerivedB Eigen vector expression type of the diagonal
+     * \tparam DerivedRHS Eigen matrix expression type of the right-hand sides
+     * \param a Sub-diagonal (size \f$ n-1 \f$)
+     * \param b Diagonal (size \f$ n \f$)
+     * \param RHS Right-hand sides, one per column (\f$ n \times k \f$)
+     * \return Matrix of the solutions, one per column
+     */
     // Versione che restituisce la soluzione batch
     template <typename DerivedA, typename DerivedB, typename DerivedRHS> MatB solve_batch(
       const Eigen::DenseBase<DerivedA> &   a,
@@ -244,6 +352,26 @@ namespace Utils
       CYCLIC SOLVE - MANTIENE LOGICA ORIGINALE
     ============================================================*/
 
+    /*!
+     * \brief Solve the cyclic tridiagonal system
+     *
+     * The matrix is the tridiagonal one given by \c a, \c b, \c c plus the corner entries
+     * \f$ T_{0,n-1} = \alpha \f$ and \f$ T_{n-1,0} = \beta \f$ (Sherman-Morrison formula);
+     * systems of size 1 and 2 are solved directly.
+     *
+     * \tparam DerivedA Eigen vector expression type of the sub-diagonal
+     * \tparam DerivedB Eigen vector expression type of the diagonal
+     * \tparam DerivedC Eigen vector expression type of the super-diagonal
+     * \tparam DerivedRHS Eigen vector expression type of the right-hand side
+     * \tparam DerivedX Eigen vector type of the solution
+     * \param a Sub-diagonal (size \f$ n-1 \f$)
+     * \param b Diagonal (size \f$ n \f$)
+     * \param c Super-diagonal (size \f$ n-1 \f$)
+     * \param alpha Corner entry \f$ T_{0,n-1} \f$
+     * \param beta Corner entry \f$ T_{n-1,0} \f$
+     * \param rhs Right-hand side (size \f$ n \f$)
+     * \param x Solution (resized to \f$ n \f$)
+     */
     // Versione template unica - nessun overload
     template <typename DerivedA, typename DerivedB, typename DerivedC, typename DerivedRHS, typename DerivedX>
     void solve_cyclic(
@@ -292,6 +420,25 @@ namespace Utils
       x.derived() = Yscalar - fact * Zscalar;
     }
 
+    /*!
+     * \brief Solve the cyclic tridiagonal system and return the solution
+     *
+     * The matrix is the tridiagonal one given by \c a, \c b, \c c plus the corner entries
+     * \f$ T_{0,n-1} = \alpha \f$ and \f$ T_{n-1,0} = \beta \f$ (Sherman-Morrison formula);
+     * systems of size 1 and 2 are solved directly.
+     *
+     * \tparam DerivedA Eigen vector expression type of the sub-diagonal
+     * \tparam DerivedB Eigen vector expression type of the diagonal
+     * \tparam DerivedC Eigen vector expression type of the super-diagonal
+     * \tparam DerivedRHS Eigen vector expression type of the right-hand side
+     * \param a Sub-diagonal (size \f$ n-1 \f$)
+     * \param b Diagonal (size \f$ n \f$)
+     * \param c Super-diagonal (size \f$ n-1 \f$)
+     * \param alpha Corner entry \f$ T_{0,n-1} \f$
+     * \param beta Corner entry \f$ T_{n-1,0} \f$
+     * \param rhs Right-hand side (size \f$ n \f$)
+     * \return The solution vector
+     */
     // Versione che restituisce la soluzione
     template <typename DerivedA, typename DerivedB, typename DerivedC, typename DerivedRHS> VecS solve_cyclic(
       const Eigen::DenseBase<DerivedA> &   a,
@@ -307,22 +454,40 @@ namespace Utils
     }
   };
 
+  /*!
+   * \brief Solver for block tridiagonal linear systems
+   *
+   * Block version of the Thomas algorithm: the system matrix has \f$ n \f$ block rows, with blocks
+   * of size \f$ m \times m \f$ given by the sub-diagonal blocks \c A (size \f$ n-1 \f$), the diagonal blocks
+   * \c B (size \f$ n \f$) and the super-diagonal blocks \c C (size \f$ n-1 \f$). The diagonal blocks
+   * (modified by the elimination) are factorized by LU with partial pivoting. Cyclic
+   * systems, with corner blocks \c Alpha and \c Beta, are supported as well.
+   *
+   * \tparam Scalar Scalar type (e.g. float, double)
+   * \tparam BlockSize Block size; a negative value selects dynamic block size (default 1)
+   */
   // ===========================================================================
   // SOLUTORE TRIDIAGONALE A BLOCCHI
   // ===========================================================================
   template <typename Scalar, int BlockSize = 1> class BlockTridiagonalSolver
   {
   public:
+    //! True if the block size is dynamic (negative \c BlockSize)
     static constexpr bool m_dynamic_block = BlockSize < 0;
 
+    //! Block matrix type (\f$ m \times m \f$)
     using Block = Eigen::Matrix<
       Scalar,
       ( m_dynamic_block ? Eigen::Dynamic : BlockSize ),
       ( m_dynamic_block ? Eigen::Dynamic : BlockSize )>;
 
+    //! Block vector type (size \f$ m \f$)
     using VecB    = Eigen::Matrix<Scalar, ( m_dynamic_block ? Eigen::Dynamic : BlockSize ), 1>;
+    //! Dynamic-size column vector of Scalar
     using VecS    = Eigen::Matrix<Scalar, Eigen::Dynamic, 1>;
+    //! Dynamic-size matrix of Scalar
     using MatB    = Eigen::Matrix<Scalar, Eigen::Dynamic, Eigen::Dynamic>;
+    //! Integer (index) type
     using integer = Eigen::Index;
 
   private:
@@ -388,8 +553,20 @@ namespace Utils
   public:
     BlockTridiagonalSolver() noexcept {}
 
+    /*!
+     * \brief Construct the solver and allocate workspace
+     *
+     * \param n_ Number of block rows
+     * \param m_ Block dimension (used only for dynamic block size; default \c BlockSize)
+     */
     BlockTridiagonalSolver( integer n_, integer m_ = BlockSize ) { resize( n_, m_ ); }
 
+    /*!
+     * \brief Resize the solver workspace and invalidate any stored factorization
+     *
+     * \param n_ Number of block rows
+     * \param m_ Block dimension (used only for dynamic block size; default \c BlockSize)
+     */
     void resize( integer n_, integer m_ = BlockSize )
     {
       m_size = n_;
@@ -427,13 +604,31 @@ namespace Utils
       }
     }
 
+    /*!
+     * \brief Number of block rows
+     * \return The number of block rows \f$ n \f$
+     */
     integer size() const noexcept { return m_size; }
+    /*!
+     * \brief Dimension of each block
+     * \return The block dimension \f$ m \f$
+     */
     integer block_dim() const noexcept { return m_dim; }
 
     /*============================================================
       FACTORIZATION - OTTIMIZZATA
     ============================================================*/
 
+    /*!
+     * \brief Factorize the block tridiagonal matrix
+     *
+     * Stores the LU factorizations of the modified diagonal blocks and the modified
+     * super-diagonal blocks for the solve functions.
+     *
+     * \param A Sub-diagonal blocks (size \f$ n-1 \f$)
+     * \param B Diagonal blocks (size \f$ n \f$)
+     * \param C Super-diagonal blocks (size \f$ n-1 \f$)
+     */
     // Riutilizzo decomposizioni LU quando possibile
     void factorize( const std::vector<Block> & A, const std::vector<Block> & B, const std::vector<Block> & C )
     {
@@ -475,6 +670,16 @@ namespace Utils
       SOLVE - OTTIMIZZATA
     ============================================================*/
 
+    /*!
+     * \brief Solve the block system
+     *
+     * If factorize() was called the stored factorizations are used.
+     *
+     * \param A Sub-diagonal blocks (size \f$ n-1 \f$)
+     * \param B Diagonal blocks (size \f$ n \f$)
+     * \param RHS Right-hand side (\f$ n \f$ vectors of size \f$ m \f$)
+     * \param X Solution (resized to \f$ n \f$ vectors)
+     */
     // Utilizzo LU cache pre-calcolata
     void solve(
       const std::vector<Block> & A,
@@ -530,6 +735,15 @@ namespace Utils
       }
     }
 
+    /*!
+     * \brief Solve the block system in place, overwriting the right-hand side with the solution
+     *
+     * If factorize() was called the stored factorizations are used.
+     *
+     * \param A Sub-diagonal blocks (size \f$ n-1 \f$)
+     * \param B Diagonal blocks (size \f$ n \f$)
+     * \param RHS_X Right-hand side on input, solution on output
+     */
     // Versione che risolve in-place sovrascrivendo RHS
     void solve_inplace(
       const std::vector<Block> & A,
@@ -585,6 +799,14 @@ namespace Utils
       }
     }
 
+    /*!
+     * \brief Solve the block system and return the solution
+     *
+     * \param A Sub-diagonal blocks (size \f$ n-1 \f$)
+     * \param B Diagonal blocks (size \f$ n \f$)
+     * \param RHS Right-hand side (\f$ n \f$ vectors of size \f$ m \f$)
+     * \return The solution (\f$ n \f$ vectors)
+     */
     // Versione che restituisce la soluzione
     std::vector<VecB> solve( const std::vector<Block> & A, const std::vector<Block> & B, const std::vector<VecB> & RHS )
     {
@@ -597,6 +819,19 @@ namespace Utils
       CYCLIC SOLVE
     ============================================================*/
 
+    /*!
+     * \brief Prepare the factorization used by cyclic systems of size 1 or 2
+     *
+     * For \f$ n = 1 \f$ the matrix \f$ B_0 + \alpha + \beta \f$ is factorized; for \f$ n = 2 \f$ the
+     * full \f$ 2m \times 2m \f$ matrix is assembled (using \c C and \c A, or \c Alpha and \c Beta
+     * when they are empty) and factorized. For \f$ n > 2 \f$ nothing is stored.
+     *
+     * \param A Sub-diagonal blocks
+     * \param B Diagonal blocks
+     * \param C Super-diagonal blocks
+     * \param Alpha Corner block (top-right)
+     * \param Beta Corner block (bottom-left)
+     */
     void factorize_cyclic_special(
       const std::vector<Block> & A,
       const std::vector<Block> & B,
@@ -642,6 +877,14 @@ namespace Utils
       }
     }
 
+    /*!
+     * \brief Solve a cyclic system of size 1 or 2 using the factorization from factorize_cyclic_special()
+     *
+     * Throws \c std::runtime_error if the factorization is not available or if the size is greater than 2.
+     *
+     * \param RHS Right-hand side (\f$ n \f$ vectors of size \f$ m \f$)
+     * \param X Solution (resized to \f$ n \f$ vectors)
+     */
     void solve_cyclic_using_factorization( const std::vector<VecB> & RHS, std::vector<VecB> & X )
     {
       assert( static_cast<integer>( RHS.size() ) == m_size );
@@ -676,6 +919,21 @@ namespace Utils
       throw std::runtime_error( "solve_cyclic_using_factorization() only supports n=1 and n=2" );
     }
 
+    /*!
+     * \brief Solve the cyclic block tridiagonal system
+     *
+     * The matrix is the block tridiagonal one given by \c A, \c B, \c C plus the corner blocks
+     * \c Alpha (top-right, block \f$ (0,n-1) \f$) and \c Beta (bottom-left, block \f$ (n-1,0) \f$).
+     * Sizes 1 and 2 are solved directly; larger sizes use the Sherman-Morrison-Woodbury formula.
+     *
+     * \param A Sub-diagonal blocks (size \f$ n-1 \f$)
+     * \param B Diagonal blocks (size \f$ n \f$)
+     * \param C Super-diagonal blocks (size \f$ n-1 \f$)
+     * \param Alpha Corner block (top-right)
+     * \param Beta Corner block (bottom-left)
+     * \param RHS Right-hand side (\f$ n \f$ vectors of size \f$ m \f$)
+     * \param X Solution (resized to \f$ n \f$ vectors)
+     */
     void solve_cyclic(
       const std::vector<Block> & A,
       const std::vector<Block> & B,
@@ -775,6 +1033,19 @@ namespace Utils
       X = flat_to_block_vector( X_vec );
     }
 
+    /*!
+     * \brief Solve the cyclic block tridiagonal system and return the solution
+     *
+     * See the overload with the output argument for the definition of the matrix.
+     *
+     * \param A Sub-diagonal blocks (size \f$ n-1 \f$)
+     * \param B Diagonal blocks (size \f$ n \f$)
+     * \param C Super-diagonal blocks (size \f$ n-1 \f$)
+     * \param Alpha Corner block (top-right)
+     * \param Beta Corner block (bottom-left)
+     * \param RHS Right-hand side (\f$ n \f$ vectors of size \f$ m \f$)
+     * \return The solution (\f$ n \f$ vectors)
+     */
     // Versione che restituisce la soluzione
     std::vector<VecB> solve_cyclic(
       const std::vector<Block> & A,

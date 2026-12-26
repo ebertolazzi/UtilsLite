@@ -105,8 +105,8 @@ namespace Utils
   template <typename T, size_t N, typename Payload = void, size_t RebuildThreshold = 128> class ParetoFront
   {
   public:
-    /// @brief Type alias for an N-dimensional point. $\mathbf{p} \in
-    /// \mathbb{R}^N$.
+    /// @brief Type alias for an N-dimensional point. \f$\mathbf{p} \in
+    /// \mathbb{R}^N\f$.
     using Point_type = std::array<T, N>;  // Eigen::Matrix<T,N,1>; // ;
     /// @brief Type alias for the payload, resolved to std::monostate if Payload
     /// is void.
@@ -276,19 +276,20 @@ namespace Utils
     static_assert( N > 0, "N must be > 0" );
 
     /**
-     * @brief Constructs a ParetoFront object.
-     * @param minimize An array of booleans defining the optimization direction
-     * for each dimension.
+     * @brief Constructs an empty ParetoFront object.
      */
     explicit ParetoFront() {}
 
     /// @brief Returns the number of **active** entries in the front.
+    /// @return Number of active entries.
     size_t size() const { return m_entries.size() - m_tombstones; }
 
     /// @brief Returns the total number of entries (active + tombstones).
+    /// @return Total number of stored entries.
     size_t raw_size() const { return m_entries.size(); }
 
     /// @brief Checks if the front is empty (size() == 0).
+    /// @return `true` if there are no active entries.
     bool empty() const { return size() == 0; }
 
     /**
@@ -428,7 +429,7 @@ namespace Utils
      *
      * The distance metric used is the **squared Euclidean distance** ($L_2^2$
      * norm):
-     * $$d(e, p)^2 = \sum_{i=0}^{N-1} (e.p[i] - p[i])^2$$
+     * \f[ d(e, p)^2 = \sum_{i=0}^{N-1} (e.p[i] - p[i])^2 \f]
      *
      * @param p The reference point.
      * @return A pair: {found\_status, unique\_id\_of\_nearest\_point}.
@@ -465,8 +466,8 @@ namespace Utils
      *
      * This is the preferred method for initial construction or when the entire
      * set of points is available. The algorithm complexity is dominated by the
-     * initial sort $O(M \log M)$ where $M$ is the number of points, followed by
-     * a sweep $O(M^2)$ in the worst-case, but generally much faster in
+     * initial sort \f$O(M \log M)\f$ where \f$M\f$ is the number of points, followed by
+     * a sweep \f$O(M^2)\f$ in the worst-case, but generally much faster in
      * practice, especially for low-dimensional problems.
      *
      * @param pts A vector of (point, payload) pairs to build the front from.

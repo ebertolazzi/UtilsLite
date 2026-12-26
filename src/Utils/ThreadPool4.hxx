@@ -73,6 +73,10 @@ namespace Utils
     //!
     static char const * Name() { return "ThreadPool4 [BS compat]"; }
 
+    //! Name of the thread pool.
+    /*!
+     * \return A string describing the type of thread pool.
+     */
     char const * name() const override { return Name(); }
   };
 

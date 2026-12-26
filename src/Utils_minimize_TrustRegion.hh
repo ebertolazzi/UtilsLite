@@ -37,32 +37,54 @@ namespace Utils
   // Trust Region Subproblem Solver
   // ===========================================================================
 
+  //! Solver for the trust-region subproblem \f$ \min \tfrac12 p^T H p + g^T p \f$ subject to \f$ \|p\| \le \Delta \f$.
+  //! The algorithm is selected through Options::method (dogleg, Steihaug CG, More-Sorensen, regularized).
+  //! \tparam Scalar Floating point type of the problem data.
   template <typename Scalar = double> class TrustRegionSolver
   {
   public:
+    //! Dense column vector type.
     using Vector       = Eigen::Matrix<Scalar, Eigen::Dynamic, 1>;
+    //! Integer (index) type.
     using integer      = Eigen::Index;
+    //! Sparse matrix type used for the Hessian.
     using SparseMatrix = Eigen::SparseMatrix<Scalar>;
+    //! Dense matrix type.
     using DenseMatrix  = Eigen::Matrix<Scalar, Eigen::Dynamic, Eigen::Dynamic>;
 
+    //! Algorithm used to solve the trust-region subproblem.
     enum class Method
     {
+      //! Powell's dogleg method.
       DOGLEG,         // Powell's dogleg method
+      //! Steihaug's truncated conjugate gradient.
       STEIHAUG_CG,    // Steihaug's conjugate gradient
+      //! More-Sorensen method with (nearly) exact solution.
       MORE_SORENSEN,  // More-Sorensen with exact solution
+      //! Simple regularization (fallback).
       REGULARIZED     // Simple regularization (fallback)
     };
 
+    //! Options of the trust-region subproblem solver.
     struct Options
     {
+      //! Algorithm used by TrustRegionSolver::solve.
       Method  method           = Method::MORE_SORENSEN;
+      //! Relative tolerance for the termination of the CG iterations.
       Scalar  cg_tol           = 0.1;  // Tolerance for CG termination
+      //! Maximum number of CG iterations.
       integer cg_max_iter      = 20;   // Max CG iterations
+      //! General tolerance (zero gradient, degenerate directions, boundary test).
       Scalar  tol              = 1e-9;
+      //! Tolerance of the Newton iteration of the More-Sorensen method.
       Scalar  ms_tol           = 1e-8;  // Tolerance for More-Sorensen Newton
+      //! Maximum number of Newton iterations of the More-Sorensen method.
       integer ms_max_iter      = 10;    // Max Newton iterations for More-Sorensen
+      //! If true use preconditioning in the CG iterations.
       bool    use_precondition = true;  // Use preconditioning in CG
+      //! Minimum ratio \f$ \|p\|/\Delta \f$ for the dogleg method (not used by the current implementation).
       Scalar  min_radius_ratio = 0.1;   // Minimum p_norm/Δ for dogleg
+      //! Maximum ratio \f$ \|p\|/\Delta \f$ for the dogleg method (not used by the current implementation).
       Scalar  max_radius_ratio = 0.8;   // Maximum p_norm/Δ for dogleg
     };
 
@@ -500,6 +522,8 @@ namespace Utils
     }
 
   public:
+    //! Construct the solver with the given options.
+    //! \param opts Solver options.
     TrustRegionSolver( Options opts = Options() ) : m_opts( opts ) {}
 
     /**
@@ -538,6 +562,8 @@ namespace Utils
       }
     }
 
+    //! Select the algorithm used by solve().
+    //! \param m New method.
     void set_method( Method m ) { m_opts.method = m; }
   };
 

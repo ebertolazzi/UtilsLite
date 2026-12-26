@@ -133,9 +133,13 @@ namespace Utils
   {
   public:
     // Eigen3 type aliases for efficient linear algebra
+    //! Integer (index) type.
     using integer  = Eigen::Index;
+    //! Dense column vector type.
     using Vector   = NelderMead::Vector<Scalar>;  // Eigen::Matrix column vector
+    //! Dense matrix type.
     using Matrix   = NelderMead::Matrix<Scalar>;  // Eigen::Matrix dynamic matrix
+    //! Objective function type.
     using Callback = NelderMead::Callback<Scalar>;
 
     /**
@@ -206,7 +210,9 @@ namespace Utils
       Scalar restart_simplex_diameter_factor2 = 20.0;  ///< Diameter factor for condition 7
       Scalar restart_std_dev_factor           = 10.0;  ///< Standard deviation factor
 
+      //! Verbosity level: 0 quiet, 1 outer statistics, 2 inner progress, 3 detailed.
       integer verbosity_level          = 1;   // 0: quiet, 1: outer stats, 2: inner progress, 3: detailed
+      //! Frequency (in iterations) of the inner progress output (verbosity level 2).
       integer inner_progress_frequency = 10;  // Frequency for level 2
     };
 
@@ -1617,21 +1623,49 @@ namespace Utils
     }
 
     // Access methods for results
+    //! Solution computed by the last run.
+    //! \return Copy of the solution vector.
     Vector  get_solution() const { return m_solution; }
+    //! Function value at the end of the last run.
+    //! \return Final function value.
     Scalar  get_final_function_value() const { return m_final_function_value; }
+    //! Function value at the starting point.
+    //! \return Initial function value.
     Scalar  get_initial_function_value() const { return m_initial_function_value; }
+    //! Termination status of the last run.
+    //! \return Final status.
     Status  get_status() const { return m_status; }
+    //! Number of iterations of the last run.
+    //! \return Iteration count.
     integer get_iterations() const { return m_iterations; }
+    //! Number of function evaluations of the last run.
+    //! \return Function evaluation count.
     integer get_function_evaluations() const { return m_function_evaluations; }
+    //! Volume of the final simplex.
+    //! \return Simplex volume.
     Scalar  get_simplex_volume() const { return m_simplex_volume; }
+    //! Diameter of the final simplex.
+    //! \return Simplex diameter.
     Scalar  get_simplex_diameter() const { return m_simplex_diameter; }
+    //! Number of restarts performed in the last run.
+    //! \return Restart count.
     integer get_restarts_performed() const { return m_restarts_performed; }
+    //! Number of shrink operations performed in the last run.
+    //! \return Shrink operation count.
     integer get_shrink_operations() const { return m_shrink_operations; }
 
     // Access methods for debugging and monitoring
+    //! Total number of function evaluations (global counter, including restarts).
+    //! \return Global evaluation count.
     integer get_total_evaluations() const { return m_global_evals; }
+    //! Total number of iterations (global counter, including restarts).
+    //! \return Global iteration count.
     integer get_total_iterations() const { return m_global_iterations; }
+    //! Best function value found across restarts.
+    //! \return Best value.
     Scalar  get_best_value() const { return m_best_value; }
+    //! Best point found across restarts.
+    //! \return Copy of the best point.
     Vector  get_best_point() const { return m_best_point; }
   };
 

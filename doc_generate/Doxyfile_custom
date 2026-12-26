@@ -1,0 +1,52 @@
+# Doxygen configuration of the C++ reference (consumed by doxysphinx).
+# All defaults come from the full template `Doxyfile`.
+@INCLUDE = Doxyfile
+PROJECT_NAME           = "UtilsLite"
+PROJECT_BRIEF          = "Utilities for C++ programming"
+# main.hh holds the main page, the extra pages and the group definitions.
+INPUT                  = main.hh ../src
+FILE_PATTERNS          = *.c *.cc *.cpp *.h *.hh *.hxx *.hpp
+RECURSIVE              = YES
+# Vendored libraries, the collection of nonlinear test problems and
+# superseded copies are not part of the documented API.
+EXCLUDE                = ../src/Utils/3rd \
+                         ../src/Utils_nonlinear_system \
+                         ../src/Utils_nonlinear_system.hh \
+                         ../src/Utils_nonlinear_system_tests.cc \
+                         ../src/Utils_TRON-saved.hh \
+                         ../src/Utils_TRON-saved2.hh
+IMAGE_PATH             = images
+EXTRACT_ALL            = NO
+EXTRACT_STATIC         = YES
+BUILTIN_STL_SUPPORT    = YES
+PREDEFINED             = DOXYGEN_SHOULD_SKIP_THIS
+USE_MATHJAX            = YES
+MATHJAX_VERSION        = MathJax_3
+MATHJAX_EXTENSIONS     = ams
+SEARCHENGINE           = NO   # Sphinx has its own search
+SOURCE_BROWSER         = NO
+INLINE_SOURCES         = NO
+REFERENCES_LINK_SOURCE = NO
+VERBATIM_HEADERS       = NO
+NUM_PROC_THREADS       = 1    # doxygen 1.18 crashes randomly with threads
+OUTPUT_DIRECTORY       = doxygen
+CREATE_SUBDIRS         = NO
+GENERATE_TAGFILE       = doxygen/html/tagfile.xml
+HAVE_DOT               = YES
+DOT_IMAGE_FORMAT       = svg
+INTERACTIVE_SVG        = YES
+COLLABORATION_GRAPH    = NO
+INCLUDE_GRAPH          = NO
+INCLUDED_BY_GRAPH      = NO
+GENERATE_TREEVIEW      = NO
+DISABLE_INDEX          = NO
+HTML_EXTRA_STYLESHEET  = doxygen-awesome.css
+HTML_COLORSTYLE        = AUTO_LIGHT
+HTML_OUTPUT            = html
+GENERATE_HTML          = YES
+GENERATE_LATEX         = NO
+WARN_LOGFILE           = doxygen_warnings.log
+WARN_IF_UNDOCUMENTED   = YES
+WARN_IF_INCOMPLETE_DOC = YES
+WARN_NO_PARAMDOC       = YES
+WARN_IF_UNDOC_ENUM_VAL = YES

@@ -158,33 +158,65 @@ task :cppcheck do
   end
 end
 
-DOXYGEN_DIR  = File.expand_path('doxygen', __dir__)
-DOXYGEN_HTML = File.join(DOXYGEN_DIR, 'docs', 'html')
-DOCS_DIR     = File.expand_path('docs', __dir__)
+# ----------------------------------------------------------------------------
+# Documentation (doc_generate/: Doxygen -> doxysphinx -> Sphinx, see
+# doc_generate/README-DOC.md). The tools come from the conda environment
+# `doxygen-doc` (doc_generate/doxygen-doc-env.yml); DOC_CONDA_ENV overrides its
+# name. If doxysphinx is already on PATH (environment active) it is used
+# directly.
+# ----------------------------------------------------------------------------
+DOC_DIR       = File.expand_path('doc_generate', __dir__)
+DOC_BUILD_DIR = File.join(DOC_DIR, 'build')
+DOC_HTML_DIR  = File.join(DOC_BUILD_DIR, 'html')
+DOCS_DIR      = File.expand_path('docs', __dir__)
 
-desc 'Build the Doxygen documentation into doxygen/docs/html'
-task :doc do
-  unless system('doxygen --version', out: File::NULL, err: File::NULL)
-    abort 'doxygen not found: install it (e.g. brew install doxygen) and retry'.red
+def tool_on_path?(name)
+  ENV.fetch('PATH', '').split(File::PATH_SEPARATOR).any? do |dir|
+    exe = File.join(dir, name)
+    File.file?(exe) && File.executable?(exe)
   end
-  # Warnings go to doxygen/docs/warnings.log so the console stays readable
-  FileUtils.mkdir_p(File.join(DOXYGEN_DIR, 'docs'))
-  Dir.chdir(DOXYGEN_DIR) do
-    sh "( cat doxyfile_utils; echo 'WARN_LOGFILE = docs/warnings.log' ) | doxygen -"
-  end
-  abort "Doxygen produced no #{File.join(DOXYGEN_HTML, 'index.html')}".red unless File.exist?(File.join(DOXYGEN_HTML, 'index.html'))
-  log = File.join(DOXYGEN_DIR, 'docs', 'warnings.log')
-  n   = File.exist?(log) ? File.readlines(log).count { |l| l.include?('warning:') } : 0
-  puts "Doxygen warnings: #{n} (see #{log})".send(n.zero? ? :green : :yellow)
 end
 
-desc 'Build the documentation and copy it into docs/ (web pages)'
+def doc_make_command
+  make = ['make', 'html', "BUILD_DIR=#{DOC_BUILD_DIR}"]
+  return make if tool_on_path?('doxysphinx')
+
+  conda = ENV['CONDA_EXE']
+  conda = 'conda' if conda.nil? || conda.empty?
+  env   = ENV.fetch('DOC_CONDA_ENV', 'doxygen-doc')
+  [conda, 'run', '--no-capture-output', '-n', env, *make]
+end
+
+desc 'Build the documentation (Doxygen + doxysphinx + Sphinx) in doc_generate/build/html'
+task :doc do
+  abort 'doxygen not found: install it (e.g. brew install doxygen) and retry'.red unless tool_on_path?('doxygen')
+  Dir.chdir(DOC_DIR) { sh(*doc_make_command) }
+  index = File.join(DOC_HTML_DIR, 'index.html')
+  abort "Sphinx produced no #{index}".red unless File.exist?(index)
+  log = File.join(DOC_DIR, 'doxygen_warnings.log')
+  n   = File.exist?(log) ? File.readlines(log).count { |l| l.include?('warning:') } : 0
+  puts "doxygen_warnings.log: #{n} warning(s)".send(n.zero? ? :green : :yellow)
+  puts "Documentation: #{index}".green
+end
+
+desc 'Build the documentation and copy it into docs/ (published web pages)'
 task doc_install: :doc do
-  FileUtils.rm_rf(DOCS_DIR)
   FileUtils.mkdir_p(DOCS_DIR)
+  # replace the old site, keeping .nojekyll (needed by GitHub Pages)
+  Dir.children(DOCS_DIR).each do |entry|
+    next if entry == '.nojekyll'
+
+    FileUtils.rm_rf(File.join(DOCS_DIR, entry))
+  end
+  FileUtils.cp_r(File.join(DOC_HTML_DIR, '.'), DOCS_DIR)
   FileUtils.touch(File.join(DOCS_DIR, '.nojekyll'))
-  FileUtils.cp_r(File.join(DOXYGEN_HTML, '.'), DOCS_DIR)
   puts "Documentation updated in #{DOCS_DIR}".green
+end
+
+desc 'Remove the generated documentation in doc_generate/ (docs/ is left alone)'
+task :doc_clean do
+  %w[build doxygen].each { |d| FileUtils.rm_rf(File.join(DOC_DIR, d)) }
+  FileUtils.rm_f(File.join(DOC_DIR, 'doxygen_warnings.log'))
 end
 
 desc 'Run CPack from build/'

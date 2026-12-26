@@ -268,7 +268,7 @@ namespace Utils
     //!
     //! \brief Copy constructor for AABBtree.
     //!
-    //! \param t Another AABBtree object to copy from.
+    //! \param T Another AABBtree object to copy from.
     //!
     AABBtree( AABBtree const & T )
     {
@@ -449,9 +449,9 @@ namespace Utils
     //!
     //! \brief Adds bounding boxes to the tree.
     //!
-    //! \param bb_min Minimum corners of bounding boxes.
+    //! \param bbox_min Minimum corners of bounding boxes.
     //! \param ldim0 Leading dimension for the minimum corners.
-    //! \param bb_max Maximum corners of bounding boxes.
+    //! \param bbox_max Maximum corners of bounding boxes.
     //! \param ldim1 Leading dimension for the maximum corners.
     //!
     void add_bboxes( Real const bbox_min[], integer ldim0, Real const bbox_max[], integer ldim1 )
@@ -1324,9 +1324,9 @@ namespace Utils
     //!
     //! \brief Gets bounding boxes of the tree.
     //!
-    //! \param bb_min Array to store the minimum corners.
+    //! \param bbox_min Array to store the minimum corners.
     //! \param ldim0 Leading dimension for minimum corners.
-    //! \param bb_max Array to store the maximum corners.
+    //! \param bbox_max Array to store the maximum corners.
     //! \param ldim1 Leading dimension for maximum corners.
     //! \param nmin Minimum number of objects in a node.
     //!
@@ -1380,6 +1380,7 @@ namespace Utils
     //!
     //! \brief Returns information about the AABB tree.
     //!
+    //! \param indent String prepended to each line of the output.
     //! \return A string containing information about the tree.
     //!
     std::string info( string_view indent = "" ) const

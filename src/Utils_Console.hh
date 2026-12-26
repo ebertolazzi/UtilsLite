@@ -69,9 +69,10 @@ namespace Utils
     class Console_style
     {
     public:
-      fmt::text_style ts;
+      fmt::text_style ts;  //!< Wrapped text style.
     };
 
+    //! Integer type used for message levels.
     using integer = int;
 
   private:
@@ -418,17 +419,37 @@ namespace Utils
     // ------------------------------------------------------------------
 
     //! Output a message in black color.
+    /*!
+     * \param msg       The message to output.
+     * \param msg_level The \ref console_level "level of the message".
+     */
     void black( string_view const msg, integer const msg_level = 0 ) const
     { print_styled( fmt::fg( fmt::color::black ), msg, msg_level ); }
     //! Output a formatted message in black color at a specified \ref console_level "level".
+    /*!
+     * \tparam Args      Types of the format arguments.
+     * \param msg_level  The \ref console_level "level of the message".
+     * \param fmt_msg    The fmt format string.
+     * \param args       Arguments passed to `fmt::format`.
+     */
     template <typename... Args>
     void black( integer const msg_level, fmt::format_string<Args...> fmt_msg, Args &&... args ) const
     { print_styled( fmt::fg( fmt::color::black ), msg_level, fmt_msg, std::forward<Args>( args )... ); }
 
     //! Output a message in black reversed color.
+    /*!
+     * \param msg       The message to output.
+     * \param msg_level The \ref console_level "level of the message".
+     */
     void black_reversed( string_view const msg, integer const msg_level = 0 ) const
     { print_styled( fmt::fg( fmt::color::black ) | fmt::emphasis::reverse, msg, msg_level ); }
     //! Output a formatted message in black reversed color at a specified \ref console_level "level".
+    /*!
+     * \tparam Args      Types of the format arguments.
+     * \param msg_level  The \ref console_level "level of the message".
+     * \param fmt_msg    The fmt format string.
+     * \param args       Arguments passed to `fmt::format`.
+     */
     template <typename... Args>
     void black_reversed( integer const msg_level, fmt::format_string<Args...> fmt_msg, Args &&... args ) const
     {
@@ -440,17 +461,37 @@ namespace Utils
     }
 
     //! Output a message in red color.
+    /*!
+     * \param msg       The message to output.
+     * \param msg_level The \ref console_level "level of the message".
+     */
     void red( string_view const msg, integer const msg_level = 0 ) const
     { print_styled( fmt::fg( fmt::color::red ), msg, msg_level ); }
     //! Output a formatted message in red color at a specified \ref console_level "level".
+    /*!
+     * \tparam Args      Types of the format arguments.
+     * \param msg_level  The \ref console_level "level of the message".
+     * \param fmt_msg    The fmt format string.
+     * \param args       Arguments passed to `fmt::format`.
+     */
     template <typename... Args>
     void red( integer const msg_level, fmt::format_string<Args...> fmt_msg, Args &&... args ) const
     { print_styled( fmt::fg( fmt::color::red ), msg_level, fmt_msg, std::forward<Args>( args )... ); }
 
     //! Output a message in red reversed color.
+    /*!
+     * \param msg       The message to output.
+     * \param msg_level The \ref console_level "level of the message".
+     */
     void red_reversed( string_view const msg, integer const msg_level = 0 ) const
     { print_styled( fmt::fg( fmt::color::red ) | fmt::emphasis::reverse, msg, msg_level ); }
     //! Output a formatted message in red reversed color at a specified \ref console_level "level".
+    /*!
+     * \tparam Args      Types of the format arguments.
+     * \param msg_level  The \ref console_level "level of the message".
+     * \param fmt_msg    The fmt format string.
+     * \param args       Arguments passed to `fmt::format`.
+     */
     template <typename... Args>
     void red_reversed( integer const msg_level, fmt::format_string<Args...> fmt_msg, Args &&... args ) const
     {
@@ -462,17 +503,37 @@ namespace Utils
     }
 
     //! Output a message in green color.
+    /*!
+     * \param msg       The message to output.
+     * \param msg_level The \ref console_level "level of the message".
+     */
     void green( string_view const msg, integer const msg_level = 0 ) const
     { print_styled( fmt::fg( fmt::color::green ), msg, msg_level ); }
     //! Output a formatted message in green color at a specified \ref console_level "level".
+    /*!
+     * \tparam Args      Types of the format arguments.
+     * \param msg_level  The \ref console_level "level of the message".
+     * \param fmt_msg    The fmt format string.
+     * \param args       Arguments passed to `fmt::format`.
+     */
     template <typename... Args>
     void green( integer const msg_level, fmt::format_string<Args...> fmt_msg, Args &&... args ) const
     { print_styled( fmt::fg( fmt::color::green ), msg_level, fmt_msg, std::forward<Args>( args )... ); }
 
     //! Output a message in green reversed color.
+    /*!
+     * \param msg       The message to output.
+     * \param msg_level The \ref console_level "level of the message".
+     */
     void green_reversed( string_view const msg, integer const msg_level = 0 ) const
     { print_styled( fmt::fg( fmt::color::green ) | fmt::emphasis::reverse, msg, msg_level ); }
     //! Output a formatted message in green reversed color at a specified \ref console_level "level".
+    /*!
+     * \tparam Args      Types of the format arguments.
+     * \param msg_level  The \ref console_level "level of the message".
+     * \param fmt_msg    The fmt format string.
+     * \param args       Arguments passed to `fmt::format`.
+     */
     template <typename... Args>
     void green_reversed( integer const msg_level, fmt::format_string<Args...> fmt_msg, Args &&... args ) const
     {
@@ -484,17 +545,37 @@ namespace Utils
     }
 
     //! Output a message in yellow color.
+    /*!
+     * \param msg       The message to output.
+     * \param msg_level The \ref console_level "level of the message".
+     */
     void yellow( string_view const msg, integer const msg_level = 0 ) const
     { print_styled( fmt::fg( fmt::color::yellow ), msg, msg_level ); }
     //! Output a formatted message in yellow color at a specified \ref console_level "level".
+    /*!
+     * \tparam Args      Types of the format arguments.
+     * \param msg_level  The \ref console_level "level of the message".
+     * \param fmt_msg    The fmt format string.
+     * \param args       Arguments passed to `fmt::format`.
+     */
     template <typename... Args>
     void yellow( integer const msg_level, fmt::format_string<Args...> fmt_msg, Args &&... args ) const
     { print_styled( fmt::fg( fmt::color::yellow ), msg_level, fmt_msg, std::forward<Args>( args )... ); }
 
     //! Output a message in yellow reversed color.
+    /*!
+     * \param msg       The message to output.
+     * \param msg_level The \ref console_level "level of the message".
+     */
     void yellow_reversed( string_view const msg, integer const msg_level = 0 ) const
     { print_styled( fmt::fg( fmt::color::yellow ) | fmt::emphasis::reverse, msg, msg_level ); }
     //! Output a formatted message in yellow reversed color at a specified \ref console_level "level".
+    /*!
+     * \tparam Args      Types of the format arguments.
+     * \param msg_level  The \ref console_level "level of the message".
+     * \param fmt_msg    The fmt format string.
+     * \param args       Arguments passed to `fmt::format`.
+     */
     template <typename... Args>
     void yellow_reversed( integer const msg_level, fmt::format_string<Args...> fmt_msg, Args &&... args ) const
     {
@@ -506,17 +587,37 @@ namespace Utils
     }
 
     //! Output a message in blue color.
+    /*!
+     * \param msg       The message to output.
+     * \param msg_level The \ref console_level "level of the message".
+     */
     void blue( string_view const msg, integer const msg_level = 0 ) const
     { print_styled( fmt::fg( fmt::color::blue ), msg, msg_level ); }
     //! Output a formatted message in blue color at a specified \ref console_level "level".
+    /*!
+     * \tparam Args      Types of the format arguments.
+     * \param msg_level  The \ref console_level "level of the message".
+     * \param fmt_msg    The fmt format string.
+     * \param args       Arguments passed to `fmt::format`.
+     */
     template <typename... Args>
     void blue( integer const msg_level, fmt::format_string<Args...> fmt_msg, Args &&... args ) const
     { print_styled( fmt::fg( fmt::color::blue ), msg_level, fmt_msg, std::forward<Args>( args )... ); }
 
     //! Output a message in blue reversed color.
+    /*!
+     * \param msg       The message to output.
+     * \param msg_level The \ref console_level "level of the message".
+     */
     void blue_reversed( string_view const msg, integer const msg_level = 0 ) const
     { print_styled( fmt::fg( fmt::color::blue ) | fmt::emphasis::reverse, msg, msg_level ); }
     //! Output a formatted message in blue reversed color at a specified \ref console_level "level".
+    /*!
+     * \tparam Args      Types of the format arguments.
+     * \param msg_level  The \ref console_level "level of the message".
+     * \param fmt_msg    The fmt format string.
+     * \param args       Arguments passed to `fmt::format`.
+     */
     template <typename... Args>
     void blue_reversed( integer const msg_level, fmt::format_string<Args...> fmt_msg, Args &&... args ) const
     {
@@ -528,17 +629,37 @@ namespace Utils
     }
 
     //! Output a message in magenta color.
+    /*!
+     * \param msg       The message to output.
+     * \param msg_level The \ref console_level "level of the message".
+     */
     void magenta( string_view const msg, integer const msg_level = 0 ) const
     { print_styled( fmt::fg( fmt::color::magenta ), msg, msg_level ); }
     //! Output a formatted message in magenta color at a specified \ref console_level "level".
+    /*!
+     * \tparam Args      Types of the format arguments.
+     * \param msg_level  The \ref console_level "level of the message".
+     * \param fmt_msg    The fmt format string.
+     * \param args       Arguments passed to `fmt::format`.
+     */
     template <typename... Args>
     void magenta( integer const msg_level, fmt::format_string<Args...> fmt_msg, Args &&... args ) const
     { print_styled( fmt::fg( fmt::color::magenta ), msg_level, fmt_msg, std::forward<Args>( args )... ); }
 
     //! Output a message in magenta reversed color.
+    /*!
+     * \param msg       The message to output.
+     * \param msg_level The \ref console_level "level of the message".
+     */
     void magenta_reversed( string_view const msg, integer const msg_level = 0 ) const
     { print_styled( fmt::fg( fmt::color::magenta ) | fmt::emphasis::reverse, msg, msg_level ); }
     //! Output a formatted message in magenta reversed color at a specified \ref console_level "level".
+    /*!
+     * \tparam Args      Types of the format arguments.
+     * \param msg_level  The \ref console_level "level of the message".
+     * \param fmt_msg    The fmt format string.
+     * \param args       Arguments passed to `fmt::format`.
+     */
     template <typename... Args>
     void magenta_reversed( integer const msg_level, fmt::format_string<Args...> fmt_msg, Args &&... args ) const
     {
@@ -550,17 +671,37 @@ namespace Utils
     }
 
     //! Output a message in cyan color.
+    /*!
+     * \param msg       The message to output.
+     * \param msg_level The \ref console_level "level of the message".
+     */
     void cyan( string_view const msg, integer const msg_level = 0 ) const
     { print_styled( fmt::fg( fmt::color::cyan ), msg, msg_level ); }
     //! Output a formatted message in cyan color at a specified \ref console_level "level".
+    /*!
+     * \tparam Args      Types of the format arguments.
+     * \param msg_level  The \ref console_level "level of the message".
+     * \param fmt_msg    The fmt format string.
+     * \param args       Arguments passed to `fmt::format`.
+     */
     template <typename... Args>
     void cyan( integer const msg_level, fmt::format_string<Args...> fmt_msg, Args &&... args ) const
     { print_styled( fmt::fg( fmt::color::cyan ), msg_level, fmt_msg, std::forward<Args>( args )... ); }
 
     //! Output a message in cyan reversed color.
+    /*!
+     * \param msg       The message to output.
+     * \param msg_level The \ref console_level "level of the message".
+     */
     void cyan_reversed( string_view const msg, integer const msg_level = 0 ) const
     { print_styled( fmt::fg( fmt::color::cyan ) | fmt::emphasis::reverse, msg, msg_level ); }
     //! Output a formatted message in cyan reversed color at a specified \ref console_level "level".
+    /*!
+     * \tparam Args      Types of the format arguments.
+     * \param msg_level  The \ref console_level "level of the message".
+     * \param fmt_msg    The fmt format string.
+     * \param args       Arguments passed to `fmt::format`.
+     */
     template <typename... Args>
     void cyan_reversed( integer const msg_level, fmt::format_string<Args...> fmt_msg, Args &&... args ) const
     {
@@ -572,17 +713,37 @@ namespace Utils
     }
 
     //! Output a message in gray color.
+    /*!
+     * \param msg       The message to output.
+     * \param msg_level The \ref console_level "level of the message".
+     */
     void gray( string_view const msg, integer const msg_level = 0 ) const
     { print_styled( fmt::fg( fmt::color::gray ), msg, msg_level ); }
     //! Output a formatted message in gray color at a specified \ref console_level "level".
+    /*!
+     * \tparam Args      Types of the format arguments.
+     * \param msg_level  The \ref console_level "level of the message".
+     * \param fmt_msg    The fmt format string.
+     * \param args       Arguments passed to `fmt::format`.
+     */
     template <typename... Args>
     void gray( integer const msg_level, fmt::format_string<Args...> fmt_msg, Args &&... args ) const
     { print_styled( fmt::fg( fmt::color::gray ), msg_level, fmt_msg, std::forward<Args>( args )... ); }
 
     //! Output a message in gray reversed color.
+    /*!
+     * \param msg       The message to output.
+     * \param msg_level The \ref console_level "level of the message".
+     */
     void gray_reversed( string_view const msg, integer const msg_level = 0 ) const
     { print_styled( fmt::fg( fmt::color::gray ) | fmt::emphasis::reverse, msg, msg_level ); }
     //! Output a formatted message in gray reversed color at a specified \ref console_level "level".
+    /*!
+     * \tparam Args      Types of the format arguments.
+     * \param msg_level  The \ref console_level "level of the message".
+     * \param fmt_msg    The fmt format string.
+     * \param args       Arguments passed to `fmt::format`.
+     */
     template <typename... Args>
     void gray_reversed( integer const msg_level, fmt::format_string<Args...> fmt_msg, Args &&... args ) const
     {
@@ -610,6 +771,13 @@ namespace Utils
     void styled( fmt::color const f, string_view const msg, integer const msg_level = 0 ) const
     { print_styled( fmt::fg( f ), msg, msg_level ); }
     //! Output a formatted message in an arbitrary 24-bit colour at a specified \ref console_level "level".
+    /*!
+     * \tparam Args      Types of the format arguments.
+     * \param f          Foreground colour, background left to the terminal.
+     * \param msg_level  The \ref console_level "level of the message".
+     * \param fmt_msg    The fmt format string.
+     * \param args       Arguments passed to `fmt::format`.
+     */
     template <typename... Args>
     void styled( fmt::color const f, integer const msg_level, fmt::format_string<Args...> fmt_msg, Args &&... args ) const
     { print_styled( fmt::fg( f ), msg_level, fmt_msg, std::forward<Args>( args )... ); }
@@ -628,6 +796,9 @@ namespace Utils
       m_message_style = s | fmt::fg( f ) | fmt::bg( b );
     }
     //! \deprecated use `set_message_style`
+    //! \param s The text style.
+    //! \param f The foreground color.
+    //! \param b The background color.
     void setMessageStyle( fmt::emphasis s, fmt::color f, fmt::color b ) { this->set_message_style( s, f, b ); }
 
     //! Sets the warning style.
@@ -640,6 +811,9 @@ namespace Utils
       m_warning_style = s | fmt::fg( f ) | fmt::bg( b );
     }
     //! \deprecated use `set_warning_style`
+    //! \param s The text style.
+    //! \param f The foreground color.
+    //! \param b The background color.
     void setWarningStyle( fmt::emphasis s, fmt::color f, fmt::color b ) { this->set_warning_style( s, f, b ); }
 
     //! Sets the error style.
@@ -652,6 +826,9 @@ namespace Utils
       m_error_style = s | fmt::fg( f ) | fmt::bg( b );
     }
     //! \deprecated use `set_error_style`
+    //! \param s The text style.
+    //! \param f The foreground color.
+    //! \param b The background color.
     void setErrorStyle( fmt::emphasis s, fmt::color f, fmt::color b ) { this->set_error_style( s, f, b ); }
 
     //! Sets the fatal error style.
@@ -664,9 +841,13 @@ namespace Utils
       m_fatal_style = s | fmt::fg( f ) | fmt::bg( b );
     }
     //! \deprecated use `set_fatal_style`
+    //! \param s The text style.
+    //! \param f The foreground color.
+    //! \param b The background color.
     void setFatalStyle( fmt::emphasis s, fmt::color f, fmt::color b ) { this->set_fatal_style( s, f, b ); }
 
     //! Enables or disables ANSI styling explicitly.
+    //! \param enabled If `false`, messages are written as plain text.
     void set_color_enabled( bool enabled )
     {
       std::lock_guard lock_access( m_message_mutex );
@@ -674,6 +855,7 @@ namespace Utils
     }
 
     //! Reports whether ANSI styling is enabled.
+    //! \return `true` if ANSI styling is enabled.
     [[nodiscard]] bool color_enabled() const
     {
       std::lock_guard lock_access( m_message_mutex );

@@ -43,6 +43,24 @@
 namespace Utils::tinyad
 {
 
+  //! Evaluate a function with TinyAD scalars and return the value, a first or a second partial derivative.
+  /*!
+   * The arguments are promoted to `TinyAD::Scalar<N,scalar_type>` (active
+   * variables numbered 0..N-1 in the argument order) and `function` is
+   * called with them.  The returned quantity is selected by `I` and `J`:
+   * the function value if `I < 0`, the partial derivative with respect to
+   * argument `I` if `I >= 0` and `J < 0`, the second derivative with
+   * respect to arguments `I` and `J` otherwise.
+   *
+   * \tparam N        Number of arguments of the function.
+   * \tparam I        Index of the first derivation variable (negative for the function value).
+   * \tparam J        Index of the second derivation variable (negative for a first derivative).
+   * \tparam Function Type of the callable to be differentiated.
+   * \tparam Args     Types of the arguments; exactly `N` of them, with a common type.
+   * \param function  Callable accepting `N` TinyAD scalars.
+   * \param args      Values of the arguments at which the function is evaluated.
+   * \return Value, gradient component or Hessian entry, as selected by `I` and `J`.
+   */
   template <int N, int I, int J, typename Function, typename... Args>
   [[nodiscard]] inline auto partial( Function && function, Args const &... args )
   {

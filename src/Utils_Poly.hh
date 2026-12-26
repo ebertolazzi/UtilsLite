@@ -128,9 +128,12 @@ namespace Utils
   template <typename Real> class Poly : public Eigen::Matrix<Real, Eigen::Dynamic, 1>
   {
   public:
+    //! Integer type used for degrees and counters.
     using Integer = int;
-    using dvec_t  = Eigen::Matrix<Real, Eigen::Dynamic, 1>;
-    using Poly_t  = Poly<Real>;
+    //! Dynamic column vector of coefficients.
+    using dvec_t = Eigen::Matrix<Real, Eigen::Dynamic, 1>;
+    //! Polynomial type (this class).
+    using Poly_t = Poly<Real>;
 
   private:
     Integer  m_order;
@@ -1143,9 +1146,12 @@ namespace Utils
   template <typename Real> class Sturm
   {
   public:
+    //! Integer type used for degrees and counters.
     using Integer = int;
-    using Poly_t  = Poly<Real>;
-    using dvec_t  = Eigen::Matrix<Real, Eigen::Dynamic, 1>;
+    //! Polynomial type.
+    using Poly_t = Poly<Real>;
+    //! Dynamic column vector of coefficients.
+    using dvec_t = Eigen::Matrix<Real, Eigen::Dynamic, 1>;
 
     //! Structure representing an interval with sign variation counts
     using Interval = struct Interval
@@ -1164,6 +1170,10 @@ namespace Utils
       Poly<Real> const * P = nullptr;
 
     public:
+      //! Set the polynomial evaluated by eval().
+      /*!
+       * \param Pin Pointer to the polynomial (not copied, it must outlive this object).
+       */
       void setup( Poly<Real> const * Pin ) { P = Pin; }
       Real eval( Real x ) const override { return P->eval( x ); }
     };

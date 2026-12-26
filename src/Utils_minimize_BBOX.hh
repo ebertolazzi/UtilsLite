@@ -185,24 +185,31 @@ namespace Utils
     // =========================================================================
 
     /// @brief Check if constraints are active
+    /// @return `true` if bounds have been set
     bool is_active() const { return m_active; }
 
     /// @brief Get problem dimension (0 if inactive)
+    /// @return Number of variables
     integer dimension() const { return m_active ? m_lower.size() : 0; }
 
     /// @brief Get current epsilon value
+    /// @return Epsilon used by the handler
     Scalar epsilon() const { return m_epsi; }
 
     /// @brief Get lower bounds (read-only)
+    /// @return Vector of lower bounds
     Vector const & lower() const { return m_lower; }
 
     /// @brief Get upper bounds (read-only)
+    /// @return Vector of upper bounds
     Vector const & upper() const { return m_upper; }
 
     /// @brief Get lower bound tolerances (read-only)
+    /// @return Vector of tolerances for the lower bounds
     Vector const & tolerance_lower() const { return m_tol_lower; }
 
     /// @brief Get upper bound tolerances (read-only)
+    /// @return Vector of tolerances for the upper bounds
     Vector const & tolerance_upper() const { return m_tol_upper; }
 
     /**
@@ -220,9 +227,11 @@ namespace Utils
     Scalar upper( integer i ) const { return m_upper( i ); }
 
     /// @brief Get lower bound multipliers (read-only)
+    /// @return Vector of multipliers for the lower bounds
     Vector const & lambda_lower() const { return m_lambda_lower; }
 
     /// @brief Get upper bound multipliers (read-only)
+    /// @return Vector of multipliers for the upper bounds
     Vector const & lambda_upper() const { return m_lambda_upper; }
 
     // =========================================================================
@@ -443,13 +452,14 @@ namespace Utils
      * @brief Compute optimal Lagrange multipliers
      *
      * Computes KKT multipliers for box constraints:
-     * λ_lower = max(0, -g) when x at lower bound
-     * λ_upper = max(0, g) when x at upper bound
+     * λ_lower = max(0, g) when x at lower bound
+     * λ_upper = max(0, -g) when x at upper bound
+     *
+     * The multipliers are stored internally; read them with lambda_lower()
+     * and lambda_upper().
      *
      * @param x Current point
      * @param g Gradient ∇f(x)
-     * @param lambda_lower Output multipliers for lower bounds
-     * @param lambda_upper Output multipliers for upper bounds
      */
     void update_multipliers( Vector const & x, Vector const & g )
     {
@@ -663,21 +673,16 @@ namespace Utils
      * - Dense LDLT for smaller or denser problems
      * - Efficient projection with incremental Hessian-vector product updates
      *
-     * @param x Current point
-     * @param g Gradient ∇f(x)
-     * @param H Hessian ∇²f(x) (sparse)
-     * @param lambda Regularization parameter
-     * @param verbosity Verbosity level (0: silent, ≥3: detailed)
-     * @return QPSolution structure
+     * @return `true` on success, `false` if the solve failed or produced a non-finite step
      */
     bool solve_qp_subproblem_sparse(
-      Vector const &       x,
-      Vector const &       g,
-      SparseMatrix const & H,
-      Scalar               lambda,
+      Vector const &       x,  ///< Current point
+      Vector const &       g,  ///< Gradient ∇f(x)
+      SparseMatrix const & H,  ///< Hessian ∇²f(x) (sparse)
+      Scalar               lambda,  ///< Regularization parameter
       Vector &             p,            ///< Search direction (step)
       Vector &             multipliers,  ///< Lagrange multipliers (size 2*n: lower then upper)
-      integer              verbosity = 0 ) const
+      integer              verbosity = 0 /*!< Verbosity level (0: silent, ≥3: detailed) */ ) const
     {
       integer n = x.size();
       p.resize( n );
@@ -815,21 +820,16 @@ namespace Utils
      * Optimized version for dense Hessian matrices
      * Uses dense LDLT decomposition and efficient matrix-vector operations
      *
-     * @param x Current point
-     * @param g Gradient ∇f(x)
-     * @param H Hessian ∇²f(x) (dense)
-     * @param lambda Regularization parameter
-     * @param verbosity Verbosity level
-     * @return QPSolution structure
+     * @return `true` on success, `false` if the solve failed or produced a non-finite step
      */
     bool solve_qp_subproblem_dense(
-      Vector const & x,
-      Vector const & g,
-      Matrix const & H,
-      Scalar         lambda,
+      Vector const & x,  ///< Current point
+      Vector const & g,  ///< Gradient ∇f(x)
+      Matrix const & H,  ///< Hessian ∇²f(x) (dense)
+      Scalar         lambda,  ///< Regularization parameter
       Vector &       p,            ///< Search direction (step)
       Vector &       multipliers,  ///< Lagrange multipliers (size 2*n: lower then upper)
-      integer        verbosity = 0 ) const
+      integer        verbosity = 0 /*!< Verbosity level */ ) const
     {
       integer n = x.size();
       p.resize( n );
@@ -909,21 +909,16 @@ namespace Utils
      * Supports both sparse and dense Hessian matrices
      *
      * @tparam HessianType Type of Hessian matrix (SparseMatrix or Matrix)
-     * @param x Current point
-     * @param g Gradient ∇f(x)
-     * @param H Hessian ∇²f(x)
-     * @param lambda Regularization parameter
-     * @param verbosity Verbosity level
-     * @return QPSolution structure
+     * @return `true` on success, `false` if the solve failed or produced a non-finite step
      */
     template <typename HessianType> bool solve_qp_subproblem(
-      Vector const &      x,
-      Vector const &      g,
-      HessianType const & H,
-      Scalar              lambda,
+      Vector const &      x,  ///< Current point
+      Vector const &      g,  ///< Gradient ∇f(x)
+      HessianType const & H,  ///< Hessian ∇²f(x)
+      Scalar              lambda,  ///< Regularization parameter
       Vector &            p,            ///< Search direction (step)
       Vector &            multipliers,  ///< Lagrange multipliers (size 2*n: lower then upper)
-      integer             verbosity = 0 ) const
+      integer             verbosity = 0 /*!< Verbosity level */ ) const
     {
       // Compile-time dispatch based on Hessian type
       if constexpr ( std::is_same_v<HessianType, SparseMatrix> )

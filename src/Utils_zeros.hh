@@ -53,7 +53,7 @@ namespace Utils
   using std::pow;
 
   /*!
-   * \defgroup Zeros Root Finding Algorithms
+   * \defgroup Zeros Zero-Finding Algorithms
    * \brief A collection of iterative methods for finding roots of nonlinear equations.
    *
    * This module provides various numerical methods for solving \f$ f(x) = 0 \f$,
@@ -76,7 +76,7 @@ namespace Utils
    *
    * \see Zeros
    *
-   * \example
+   * \par Example
    * \code{.cpp}
    * class MyFunction : public Zeros_base_fun<double> {
    * public:
@@ -92,28 +92,60 @@ namespace Utils
   public:
     virtual ~Zeros_base_fun() = default;
 
-    //! Evaluate \f$ f(x) \f$
+    /*!
+     * \brief Evaluate \f$ f(x) \f$
+     * \param x Evaluation point
+     * \return The value \f$ f(x) \f$
+     */
     virtual Real eval( Real x ) const = 0;
 
-    //! Evaluate \f$ f'(x) \f$ (first derivative)
+    /*!
+     * \brief Evaluate \f$ f'(x) \f$ (first derivative)
+     * \param x Evaluation point
+     * \return The value \f$ f'(x) \f$
+     */
     virtual Real eval_D( Real x ) const = 0;
 
-    //! Evaluate \f$ f''(x) \f$ (second derivative)
+    /*!
+     * \brief Evaluate \f$ f''(x) \f$ (second derivative)
+     * \param x Evaluation point
+     * \return The value \f$ f''(x) \f$
+     */
     virtual Real eval_DD( Real x ) const = 0;
 
-    //! Evaluate \f$ f'''(x) \f$ (third derivative)
+    /*!
+     * \brief Evaluate \f$ f'''(x) \f$ (third derivative)
+     * \param x Evaluation point
+     * \return The value \f$ f'''(x) \f$
+     */
     virtual Real eval_DDD( Real x ) const = 0;
 
-    //! Shorthand for eval()
+    /*!
+     * \brief Shorthand for eval()
+     * \param x Evaluation point
+     * \return The value \f$ f(x) \f$
+     */
     Real operator()( Real x ) const { return this->eval( x ); }
 
-    //! Shorthand for eval_D()
+    /*!
+     * \brief Shorthand for eval_D()
+     * \param x Evaluation point
+     * \return The value \f$ f'(x) \f$
+     */
     Real D( Real x ) const { return this->eval_D( x ); }
 
-    //! Shorthand for eval_DD()
+    /*!
+     * \brief Shorthand for eval_DD()
+     * \param x Evaluation point
+     * \return The value \f$ f''(x) \f$
+     */
     Real DD( Real x ) const { return this->eval_DD( x ); }
 
-    //! Shorthand for eval_DDD()
+    /*!
+     * \brief Shorthand for eval_DDD()
+     * \param x Evaluation point
+     * \return The value \f$ f'''(x) \f$
+     */
     Real DDD( Real x ) const { return this->eval_DDD( x ); }
   };
 
@@ -123,10 +155,10 @@ namespace Utils
    * \brief Solver for finding roots of nonlinear equations \f$ f(x) = 0 \f$.
    *
    * This class implements multiple iterative methods for root finding, including:
-   * - Newton-Raphson (order 2) \cite NR
-   * - Chebyshev's method (order 3) \cite Chebyshev
-   * - Halley's method (order 3) \cite Halley
-   * - Optimal methods of orders 4, 8, 16, and 32 \cite Varona2022
+   * - Newton-Raphson (order 2)
+   * - Chebyshev's method (order 3)
+   * - Halley's method (order 3)
+   * - Optimal methods of orders 4, 8, 16, and 32
    *
    * The higher-order methods (4, 8, 16, 32) are based on the work of Juan Luis Varona
    * and provide optimal efficiency according to the Kung-Traub conjecture.
@@ -135,7 +167,7 @@ namespace Utils
    *
    * \note All methods require the function and its derivatives via Zeros_base_fun.
    *
-   * \references
+   * \par References
    * \anchor NR <b>[NR]</b> Newton's method. Wikipedia. https://en.wikipedia.org/wiki/Newton%27s_method\n
    * \anchor Chebyshev <b>[Chebyshev]</b> Chebyshev's method. Wikipedia.
    * https://en.wikipedia.org/wiki/Chebyshev%27s_method\n
@@ -144,7 +176,7 @@ namespace Utils
    * Nonlinear Equations and a Conjecture". Qualitative Theory of Dynamical Systems, 2022.
    * https://doi.org/10.1007/s12346-022-00572-3
    *
-   * \example
+   * \par Example
    * \code{.cpp}
    * Zeros<double> solver;
    * solver.set_tolerance(1e-12);
@@ -274,32 +306,53 @@ namespace Utils
     Zeros()  = default;
     ~Zeros() = default;
 
-    //! Set maximum number of iterations
+    /*!
+     * \brief Set maximum number of iterations
+     * \param mit Maximum number of iterations (must be > 0)
+     */
     void set_max_iterations( Integer mit )
     {
       Utils::Check( mit > 0, "Zeros::set_max_iterations({}) argument must be >0\n", mit );
       m_max_iteration = mit;
     }
 
-    //! Set maximum function evaluations
+    /*!
+     * \brief Set maximum function evaluations
+     * \param mfev Maximum number of function evaluations (must be > 0)
+     */
     void set_max_fun_evaluation( Integer mfev )
     {
       Utils::Check( mfev > 0, "Zeros::set_max_fun_evaluation({}) argument must be >0\n", mfev );
       m_max_fun_evaluation = mfev;
     }
 
-    //! Set tolerance \f$ \epsilon \f$ (stop when \f$ |f(x)| < \epsilon \f$)
+    /*!
+     * \brief Set tolerance \f$ \epsilon \f$ (stop when \f$ |f(x)| < \epsilon \f$)
+     * \param tol Tolerance (must be > 0)
+     */
     void set_tolerance( Real tol )
     {
       Utils::Check( tol > 0, "Zeros::set_tolerance({}) argument must be >0\n", tol );
       m_tolerance = tol;
     }
 
+    /*!
+     * \brief Enable or disable recording of the iterates in trace_values()
+     * \param yn true to record the iterates, false to disable recording
+     */
     void set_trace( bool yn ) { m_trace = yn; }
 
+    /*!
+     * \brief Iterates recorded during the last computation (filled only if tracing is enabled)
+     * \return Reference to the vector of recorded iterates
+     */
     std::vector<Real> const & trace_values() const { return m_trace_values; }
 
-    //! Check if the last result is valid
+    /*!
+     * \brief Check if the last result is valid
+     * \param result Value to check
+     * \return true if the last computation converged and \c result is finite
+     */
     bool is_valid_result( Real result ) const { return is_result_valid( result ); }
 
     /*!
@@ -762,19 +815,34 @@ namespace Utils
       return FAILURE_VALUE;
     }
 
-    //! Get number of iterations used in last computation
+    /*!
+     * \brief Get number of iterations used in last computation
+     * \return Number of iterations used in the last computation
+     */
     Integer used_iter() const { return m_iteration_count; }
 
-    //! Get number of function evaluations used in last computation
+    /*!
+     * \brief Get number of function evaluations used in last computation
+     * \return Number of function evaluations used in the last computation
+     */
     Integer num_fun_eval() const { return m_fun_evaluation_count; }
 
-    //! Get current tolerance
+    /*!
+     * \brief Get current tolerance
+     * \return Current tolerance
+     */
     Real tolerance() const { return m_tolerance; }
 
-    //! Check if last computation converged
+    /*!
+     * \brief Check if last computation converged
+     * \return true if the last computation converged
+     */
     bool converged() const { return m_converged; }
 
-    //! Get failure value constant
+    /*!
+     * \brief Get failure value constant
+     * \return Failure value constant (quiet NaN)
+     */
     static constexpr Real failure_value() { return FAILURE_VALUE; }
   };
 
